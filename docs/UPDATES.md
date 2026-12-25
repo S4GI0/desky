@@ -65,7 +65,7 @@ Velopack lacks the signed feed that Desky requires. NetSparkle has it, but its d
 3. In the GitHub repository, create an environment named `release`, require a reviewer for it, and store the content of the `.pem` file there as the secret `DESKY_UPDATE_SIGNING_KEY`.
 4. Keep an offline backup of the `.pem` file. **Without the key, installed copies can't be updated anymore.** Anyone who has it can sign updates.
 
-A build without a public key or repository says that it can't check for updates. The Release workflow fills in the repository by itself and fails if the key is missing. Local builds need `-p:DeskyUpdateRepository=owner/name`.
+A build without a public key or repository says that it can't check for updates. The Release workflow fills in the repository by itself and fails if a public key is set but the private one is missing. Without a public key it creates a release that can't update itself. Local builds need `-p:DeskyUpdateRepository=owner/name`.
 
 ### Each release
 

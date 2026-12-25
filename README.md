@@ -86,7 +86,7 @@ More: [Architecture](docs/ARCHITECTURE.md) · [Recovery](docs/RECOVERY.md) · [U
 
 ## License
 
-Desky is **source-available** under the [Desky Source Available License 1.0](LICENSE) (draft, awaiting legal review). It is not open source.
+Desky is **source-available** under the [Desky Source Available License 1.0](LICENSE). It is not open source.
 
 - **You may** use official releases for free, read and audit the source code, and change and build it for yourself.
 - **You need permission to** pass on Desky or changed versions, sell them, use the code in other products, or upload Desky to stores, download sites or package repositories. Please share the official link instead.

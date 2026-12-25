@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
-## 0.5.0-preview.1 (unreleased)
+## 0.5.0-preview.1 (2026-12-25)
 
 Preview. Tried on Windows Server 2022 and 2025, not yet on Windows 10 or 11. See [what is verified](docs/TESTING.md#what-is-verified).
 

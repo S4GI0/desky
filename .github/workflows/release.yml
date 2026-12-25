@@ -36,21 +36,29 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      # Without a public key, Desky is built without updates and there is nothing to sign. With one, a missing private key is an error.
+      - id: key
+        run: grep -qE '^[^#[:space:]]' eng/update-public-key.txt && echo "present=true" >> "$GITHUB_OUTPUT" || echo "No update key, so this release has no update manifest."
+      - if: steps.key.outputs.present
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - if: steps.key.outputs.present
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           merge-multiple: true
           path: dist
       # Built before the key is available to any process.
-      - run: dotnet build tools/Desky.ReleaseTool -c Release
-      - name: Sign the update manifest and check it with the public key in the repository
+      - if: steps.key.outputs.present
+        run: dotnet build tools/Desky.ReleaseTool -c Release
+      - if: steps.key.outputs.present
+        name: Sign the update manifest and check it with the public key in the repository
         env:
           DESKY_UPDATE_SIGNING_KEY: ${{ secrets.DESKY_UPDATE_SIGNING_KEY }}
           VERSION: ${{ needs.version.outputs.version }}
         run: dotnet run --no-build -c Release --project tools/Desky.ReleaseTool -- sign "$VERSION" dist CHANGELOG.md eng/update-public-key.txt
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: steps.key.outputs.present
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: update-manifest
           path: dist/desky-update.json*
@@ -62,6 +70,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           merge-multiple: true
@@ -71,8 +82,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          version="${GITHUB_REF_NAME#v}"
+          {
+            echo "**Installer:** \`Desky-$version-x64-setup.exe\` for most PCs, \`arm64\` for PCs with an Arm processor. No administrator rights needed."
+            echo
+            echo "The files are not code-signed, so Windows SmartScreen may warn about an unknown publisher. Compare the download with SHA256SUMS.txt."
+            if [ -f dist/desky-update.json ]; then echo "Desky checks the signature of updates by itself."; else echo "This version can't update itself. Install later versions over it."; fi
+            echo
+            awk -v v="$version" '/^## /{on=($2==v);next} on' CHANGELOG.md | sed 's#](docs/#](https://github.com/'"$GH_REPO"'/blob/'"$GITHUB_REF_NAME"'/docs/#g'
+          } > notes.md
           cd dist
           sha256sum * > SHA256SUMS.txt
           case "$GITHUB_REF_NAME" in *-*) pre=--prerelease ;; *) pre= ;; esac
-          gh release create "$GITHUB_REF_NAME" --draft $pre --title "Desky ${GITHUB_REF_NAME#v}" \
-            --notes "These files are not code-signed, so Windows SmartScreen may warn about an unknown publisher. Compare the download with SHA256SUMS.txt. Desky checks the signature of updates by itself. See CHANGELOG.md for changes." *
+          gh release create "$GITHUB_REF_NAME" --draft $pre --title "Desky $version" --notes-file ../notes.md *
