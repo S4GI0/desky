@@ -14,7 +14,13 @@ public sealed class ExplorerDesktopView(IKnownDesktopFolder folder, IEventLog lo
 {
     private const uint MissingItem = 0x80070002; // The item went away between two calls.
     private readonly StaWorker _worker = new(TimeSpan.FromSeconds(10));
+    /// <summary>
+    /// Whether the icons are meant to be out of sight. Set before asking Explorer and cleared before showing them, because a call that
+    /// Desky stopped waiting for can still take effect minutes later. Whoever hides the list looks at this again afterwards.
+    /// </summary>
     private volatile bool _hidden;
+    private volatile IntPtr _list; // The list hidden last, to reach it when Explorer doesn't answer.
+    private volatile bool _optionOff;
 
     public Task<DesktopSnapshot> CaptureAsync(string root, bool withFileIds = true) => WithViewAsync(view =>
     {
@@ -58,6 +64,7 @@ public sealed class ExplorerDesktopView(IKnownDesktopFolder folder, IEventLog lo
     public Task SetIconsHiddenOptionAsync(bool hidden) => WithViewAsync(view =>
     {
         view.SetCurrentFolderFlags(ShellConstants.FWF_NOICONS, hidden ? ShellConstants.FWF_NOICONS : 0);
+        _optionOff = hidden;
         return true;
     });
 
@@ -103,16 +110,29 @@ public sealed class ExplorerDesktopView(IKnownDesktopFolder folder, IEventLog lo
     /// Hides the list that draws the icons, which is an ordinary child window of the desktop view. The user's "Show desktop icons"
     /// option (FWF_NOICONS) isn't touched, and a restarted Explorer shows its icons by itself.
     /// </summary>
-    public Task<bool> HideIconsAsync() => _worker.RunAsync(() => Use(view =>
+    public Task<bool> HideIconsAsync()
     {
-        var list = IconList(view);
-        // If the user has turned icons off, the next desktop may still show them, and that has to stay out of sight as well.
-        if (list == IntPtr.Zero || (WantsIcons(view) && !IsShown(list))) return false;
-        guard?.Start();
         _hidden = true;
+        return _worker.RunAsync(() => Use(view =>
+        {
+            var list = IconList(view);
+            // If the user has turned icons off, the next desktop may still show them, and that has to stay out of sight as well.
+            if (list == IntPtr.Zero || (WantsIcons(view) && !IsShown(list))) return _hidden = false;
+            if (!_hidden) return false; // Explorer answered so late that nobody waits for this anymore.
+            guard?.Start();
+            _optionOff = !WantsIcons(view);
+            Hide(view, list);
+            return true;
+        }));
+    }
+
+    private void Hide(IShellView view, IntPtr list)
+    {
+        _list = list;
         NativeMethods.ShowWindow(list, NativeMethods.SW_HIDE);
-        return true;
-    }));
+        // The icons were asked for while Explorer was still busy with this.
+        if (!_hidden && WantsIcons(view)) NativeMethods.ShowWindow(list, NativeMethods.SW_SHOWNA);
+    }
 
     public async Task ShowIconsAsync()
     {
@@ -128,8 +148,14 @@ public sealed class ExplorerDesktopView(IKnownDesktopFolder folder, IEventLog lo
             })).ConfigureAwait(false);
             guard?.Finish(done: true);
         }
-        // The guard keeps trying while Desky goes on.
-        catch { guard?.Finish(done: false); throw; }
+        catch
+        {
+            // Left in Explorer's queue, so it takes effect as soon as Explorer responds again. Harmless if the window is gone.
+            if (_list is var list && list != IntPtr.Zero && !_optionOff) NativeMethods.ShowWindowAsync(list, NativeMethods.SW_SHOWNA);
+            // The guard keeps trying while Desky goes on.
+            guard?.Finish(done: false);
+            throw;
+        }
     }
 
     private static bool WantsIcons(IShellView view) => (((IFolderView2)view).GetCurrentFolderFlags() & ShellConstants.FWF_NOICONS) == 0;
@@ -155,7 +181,7 @@ public sealed class ExplorerDesktopView(IKnownDesktopFolder folder, IEventLog lo
             view = ((IShellBrowser)browser).QueryActiveShellView();
             var result = work(view);
             // Explorer may have shown the list again, or made a new one, while it reloaded the desktop.
-            if (_hidden && IconList(view) is var list && list != IntPtr.Zero && IsShown(list)) NativeMethods.ShowWindow(list, NativeMethods.SW_HIDE);
+            if (_hidden && IconList(view) is var list && list != IntPtr.Zero && IsShown(list)) Hide(view, list);
             return result;
         }
         catch (Exception e) when (e is COMException or InvalidCastException or NotImplementedException or InvalidComObjectException)

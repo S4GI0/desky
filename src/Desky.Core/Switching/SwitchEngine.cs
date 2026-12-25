@@ -249,7 +249,21 @@ public sealed class SwitchEngine(
     public async Task<LayoutRestoreResult?> RestoreLayoutAsync(DesktopLocation active)
     {
         using var held = switchLock.TryAcquire();
-        return held is null ? null : await layouts.RestoreAsync(active.Id, active.Path).ConfigureAwait(false);
+        if (held is null) return null;
+        // This is what people try when their desktop looks empty, so it doesn't depend on Desky knowing about it.
+        _hiddenSince = clock.GetTimestamp();
+        await ShowIconsAsync().ConfigureAwait(false);
+        return await layouts.RestoreAsync(active.Id, active.Path).ConfigureAwait(false);
+    }
+
+    /// <summary>For regular calls while Desky runs. Does nothing unless showing the icons failed after a switch, for example because Explorer was stuck.</summary>
+    public async Task RepairHiddenIconsAsync()
+    {
+        if (!journal.IconsHiddenPending) return;
+        using var held = switchLock.TryAcquire();
+        if (held is null || !journal.IconsHiddenPending) return; // Hidden by a switch that is running, or repaired just now.
+        _hiddenSince = clock.GetTimestamp();
+        await ShowIconsAsync().ConfigureAwait(false);
     }
 
     /// <returns>Null when the positions are safely on disk, an error when they aren't, and a note when an earlier layout was deliberately kept.</returns>

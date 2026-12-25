@@ -193,6 +193,7 @@ public sealed class DesktopService(
 
     public void Update(Func<DeskySettings, DeskySettings> change) => Commit(change(Settings));
 
+    public Task RepairHiddenIconsAsync() => engine.RepairHiddenIconsAsync();
     public Task<LayoutRestoreResult?> RestoreLayoutAsync() => engine.RestoreLayoutAsync(CurrentLocation());
     public IconLayout? Preview(Guid profileId) => layouts.Latest(profileId);
     public Task<bool> IsShowingAsync() => engine.IsShowingAsync(CurrentLocation());

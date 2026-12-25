@@ -16,7 +16,7 @@ They need Explorer to be running and **Auto arrange icons** to be off. GitHub Ac
 
 ## What is verified
 
-State of version 0.5.0-preview.1. Three different things are kept apart:
+State of version 0.5.0-preview.2. Three different things are kept apart:
 
 - **Windows Server** means that Desky ran on real Windows with the real Explorer: Windows Server 2022 (build 20348, desktop and menus of Windows 10) and Windows Server 2025 (build 26100, those of Windows 11 24H2), on the virtual machines of GitHub Actions. One monitor, 1024 × 768 at 100 %, plain local folders, a fresh account. **Windows 10 and 11 themselves, high scaling, several monitors and real sync folders are not covered.**
 - **Windows 11 PC** is what one person reported from normal use of 0.4.0: switching and restoring worked, but sometimes Desky went back because "Explorer didn't show the new desktop in time". 0.5.0 waits in a better way, which is tested with a fake Explorer. The cause on that PC isn't confirmed.
