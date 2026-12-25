@@ -14,4 +14,8 @@
     <InvariantGlobalization>false</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
+  <!-- A program refers to its symbol file with the full path, which can contain the name of the person who built it. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and !$(MSBuildProjectName.EndsWith('Tests'))">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
 </Project>

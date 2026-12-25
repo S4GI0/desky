@@ -36,6 +36,7 @@ No Critical or High findings. All findings below are fixed unless they say other
 | 11 | Low | Update test server | A test build can use a local server. Nothing prevented building the official version that way by mistake | The build stops if that is tried for the official repository or on GitHub Actions | Tried |
 | 12 | Low | View settings (new) | A changed layout file could have asked Explorer for an absurd icon size or a very long list of sort columns | Only values that Explorer's own menus can produce are used, otherwise the saved view is ignored | Test |
 | 13 | Informational | `.gitignore` | Private keys in common formats weren't excluded | Added | Static |
+| 14 | Informational | Packages | Two libraries contained the full path of the folder they were built in, which can include a user name | Release builds no longer contain it | Searched the packages |
 
 ### The right-click menu
 
