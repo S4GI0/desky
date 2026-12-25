@@ -181,6 +181,53 @@ public sealed class RealExplorerTests(ITestOutputHelper output) : IAsyncLifetime
         Assert.False(await HiddenAsync());
     }
 
+    /// <summary>An Explorer that is stuck, for example on a cloud drive, answers long after Desky has given up waiting.</summary>
+    [ExplorerFact]
+    public async Task Icons_do_not_stay_hidden_when_a_frozen_Explorer_hides_them_too_late()
+    {
+        if ((await _view.CaptureAsync(_originalPath)).IconsHidden) return;
+        using (new FrozenExplorer())
+        {
+            await Assert.ThrowsAsync<ShellUnavailableException>(_view.HideIconsAsync);
+            await Assert.ThrowsAsync<ShellUnavailableException>(_view.ShowIconsAsync);
+        }
+        await Task.Delay(3000);
+        Assert.False(await HiddenAsync());
+    }
+
+    [ExplorerFact]
+    public async Task Icons_come_back_when_Explorer_freezes_at_the_end_of_a_switch()
+    {
+        var start = new DesktopLocation(Guid.NewGuid(), _originalPath);
+        var a = NewDesktop("frozen", "one.txt", "two.txt");
+        FrozenExplorer? frozen = null;
+        try
+        {
+            var result = await _engine.SwitchAsync(start, a, progress: new Now(phase => { if (phase == SwitchPhase.RestoringIcons) frozen = new FrozenExplorer(); }));
+            output.WriteLine($"{result.Status}: {string.Join("; ", result.Issues.Select(i => i.Code))}");
+            Assert.NotNull(frozen);
+        }
+        finally { frozen?.Dispose(); }
+        await Task.Delay(3000);
+        Assert.False(await HiddenAsync());
+    }
+
+    private sealed class Now(Action<SwitchPhase> action) : IProgress<SwitchPhase> { public void Report(SwitchPhase value) => action(value); }
+
+    private sealed class FrozenExplorer : IDisposable
+    {
+        private readonly System.Diagnostics.Process _explorer;
+        public FrozenExplorer()
+        {
+            _ = NativeMethods.GetWindowThreadProcessId(NativeMethods.GetShellWindow(), out var id);
+            _explorer = System.Diagnostics.Process.GetProcessById(id);
+            Assert.Equal(0, NtSuspendProcess(_explorer.Handle));
+        }
+        public void Dispose() { _ = NtResumeProcess(_explorer.Handle); _explorer.Dispose(); }
+        [System.Runtime.InteropServices.DllImport("ntdll.dll")] private static extern int NtSuspendProcess(IntPtr process);
+        [System.Runtime.InteropServices.DllImport("ntdll.dll")] private static extern int NtResumeProcess(IntPtr process);
+    }
+
     /// <summary>Asks by trying to hide them, and puts them back.</summary>
     private async Task<bool> HiddenAsync()
     {
