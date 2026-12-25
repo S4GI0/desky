@@ -44,7 +44,8 @@ public sealed class IconGuard(string executable, IEventLog log)
         var switchLock = new SwitchLock(paths);
         using var view = new ExplorerDesktopView(new KnownDesktopFolder(), log);
         // A Desky that is running or was started again holds the lock while it works on the icons itself.
-        for (var watch = Stopwatch.StartNew(); watch.Elapsed < TimeSpan.FromSeconds(30); await Task.Delay(300).ConfigureAwait(false))
+        // Explorer can be stuck for minutes, for example on a cloud drive.
+        for (var watch = Stopwatch.StartNew(); watch.Elapsed < TimeSpan.FromMinutes(5); await Task.Delay(300).ConfigureAwait(false))
         {
             if (!journal.IconsHiddenPending) return 0;
             using var held = switchLock.TryAcquire();

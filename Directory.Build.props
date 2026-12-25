@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Version>0.5.0-preview.1</Version>
+    <Version>0.5.0-preview.2</Version>
     <Product>Desky</Product>
     <Company>Desky</Company>
     <Copyright>Copyright (c) 2026 S4GI0. Source-available under the Desky Source Available License 1.0.</Copyright>

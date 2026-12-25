@@ -31,7 +31,9 @@ If step 4 or 5 fails, the source is set again and its icons are restored. If ste
 
 Explorer places icons by itself first and Desky corrects that, which was visible for about a second. So Desky hides the icon list (the `SysListView32` child of the desktop's shell view, found through `IOleWindow::GetWindow`) with `ShowWindow` before the redirect and shows it after the positions were checked. Wallpaper, taskbar and other windows aren't touched. The supported alternative, `FWF_NOICONS`, changes the user's own **Show desktop icons** option and would survive a crash, so it isn't used. If that option is off, Desky hides and shows nothing.
 
-There are four ways back: every way out of a switch shows the icons, after 8 seconds they are shown even if the switch is still running, a small helper process (`Desky.exe --icon-guard`) shows them if Desky ends unexpectedly, and the marker makes the next start do it. Restarting Explorer creates a new list, which is visible.
+There are several ways back: every way out of a switch shows the icons, after 8 seconds they are shown even if the switch is still running, a small helper process (`Desky.exe --icon-guard`) shows them if Desky ends unexpectedly, and the marker makes a running Desky (every 30 seconds) and the next start do it. **Restore icon positions** shows them in any case.
+
+A call into an Explorer that is stuck can take effect long after Desky has stopped waiting for it. Therefore Desky checks after every hiding whether the icons are still meant to be hidden, and when showing them fails, it also leaves a request in Explorer's own queue. Restarting Explorer creates a new list, which is visible.
 
 **Remaining limit.** Explorer may create or show the list again while it loads the new folder. Desky checks every 60 ms and hides it again, so icons can still flash up briefly. Only code inside Explorer could rule that out.
 
@@ -87,7 +89,7 @@ This is off by default, because it closes folder windows and interrupts file cop
 
 ## Icon layouts
 
-**When.** Positions are read only at a switch or when the user chooses Save, and set only at a switch or when the user chooses Restore. There is no timer, watcher or history. The one background check asks every 30 seconds whether the folder of the current desktop still exists.
+**When.** Positions are read only at a switch or when the user chooses Save, and set only at a switch or when the user chooses Restore. There is no timer, watcher or history. The one background check, every 30 seconds, asks whether the folder of the current desktop still exists and whether icons are still waiting to be shown again.
 
 The desktop view is reached by the documented route `IShellWindows` → `IServiceProvider` → `IShellBrowser` → `IShellView` → `IFolderView2`. Positions are read with `GetItemPosition` and set with `SelectAndPositionItems`.
 

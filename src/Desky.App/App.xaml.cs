@@ -322,7 +322,7 @@ public partial class App : Application
         StateChanged?.Invoke();
     }
 
-    // ---- Background work: only the availability of the current folder. Icon positions are never read here. ----
+    // ---- Background work: the availability of the current folder, and icons that couldn't be shown after a switch. Icon positions are never read here. ----
 
     /// <summary>Cloud and network drives come and go. When the folder returns, Explorer needs a nudge to show it again.</summary>
     private async Task CheckDriveAsync()
@@ -331,6 +331,7 @@ public partial class App : Application
         _driveTimer.Stop();
         try
         {
+            await Task.Run(Desktops.RepairHiddenIconsAsync);
             var path = Desktops.CurrentPath;
             var available = await Desktops.ExistsAsync(path);
             if (IsSwitching || path != Desktops.CurrentPath) return;

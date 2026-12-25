@@ -349,6 +349,27 @@ public sealed class SwitchEngineTests : IDisposable
         Assert.False(_journal.IconsHiddenPending);
     }
 
+    [Fact]
+    public async Task Icons_that_stayed_hidden_come_back_without_another_switch()
+    {
+        _shell.FailShow = new ShellUnavailableException("no");
+        await _engine.SwitchAsync(_local, _universal);
+        await _engine.RepairHiddenIconsAsync(); // Explorer is still stuck.
+        Assert.True(_shell.Hidden && _journal.IconsHiddenPending);
+        _shell.FailShow = null;
+        await _engine.RepairHiddenIconsAsync();
+        Assert.False(_shell.Hidden || _journal.IconsHiddenPending);
+    }
+
+    [Fact]
+    public async Task Restoring_icon_positions_also_shows_hidden_icons()
+    {
+        await _engine.SwitchAsync(_local, _universal);
+        _shell.Hidden = true; // Without Desky knowing about it.
+        await _engine.RestoreLayoutAsync(_universal);
+        Assert.False(_shell.Hidden);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

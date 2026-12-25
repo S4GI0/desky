@@ -2,6 +2,15 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## 0.5.0-preview.2 (2026-12-25)
+
+Preview. If you use 0.5.0-preview.1, install this version over it. Your desktops, settings and icon positions are kept.
+
+### Fixed
+
+- **The desktop could stay empty after a switch.** If Explorer was stuck for more than about 10 seconds, for example on a cloud drive, it could hide the icons after Desky had stopped waiting for it, and nothing showed them again. Files were never affected. Icons now come back as soon as Explorer responds
+- **Restore icon positions** also shows icons that stayed hidden
+
 ## 0.5.0-preview.1 (2026-12-25)
 
 Preview. Tried on Windows Server 2022 and 2025, not yet on Windows 10 or 11. See [what is verified](docs/TESTING.md#what-is-verified).

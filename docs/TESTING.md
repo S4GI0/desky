@@ -16,7 +16,7 @@ They need Explorer to be running and **Auto arrange icons** to be off. GitHub Ac
 
 ## What is verified
 
-State of version 0.5.0-preview.1. Three different things are kept apart:
+State of version 0.5.0-preview.2. Three different things are kept apart:
 
 - **Windows Server** means that Desky ran on real Windows with the real Explorer: Windows Server 2022 (build 20348, desktop and menus of Windows 10) and Windows Server 2025 (build 26100, those of Windows 11 24H2), on the virtual machines of GitHub Actions. One monitor, 1024 × 768 at 100 %, plain local folders, a fresh account. **Windows 10 and 11 themselves, high scaling, several monitors and real sync folders are not covered.**
 - **Windows 11 PC** is what one person reported from normal use of 0.4.0: switching and restoring worked, but sometimes Desky went back because "Explorer didn't show the new desktop in time". 0.5.0 waits in a better way, which is tested with a fake Explorer. The cause on that PC isn't confirmed.
@@ -29,6 +29,7 @@ State of version 0.5.0-preview.1. Three different things are kept apart:
 | View settings of each desktop: icon size, custom size with Ctrl + wheel, sorting, auto arrange, grid, shown or hidden | Yes, fake and real Explorer | No | **Yes**, three desktops with different settings | Windows 10 and 11 |
 | No jumping icons | Order of steps | No | **Yes**, a picture about every 25 ms: old desktop, empty, new desktop. On Server 2025, one picture showed blank icon images in the right places | Slow PCs, many icons, cloud icons |
 | Desky ends during a switch | Yes | Helper process | **Yes**, at five different moments: icons back in under 0.1 seconds, and the next start put the desktop in order | Both processes ended, power loss, restart of Explorer |
+| Explorer freezes for 10 to 20 seconds while icons are hidden | Yes, fake and real Explorer | No | **Yes**, Server 2025 only: icons come back when it responds again (with 0.5.0-preview.1 they stayed hidden) | Longer freezes, real cloud drives |
 | Right-click menu of the desktop: entries, submenu, check mark, last local desktop, no window opens, Desky not running | Yes, fake and real shell | Commands only | **Yes** | Windows 10 and 11 |
 | Right-click menu of **Desktop** in the navigation pane | Yes, real shell | Not possible | **Yes** for the pinned one, also with spaces, `&`, `'` and `Ü` in the folder's path, and not on **Downloads** | Other places of that entry |
 | Window: buttons, even background | No | Yes, 100 to 200 % | Seen at 100 %, not clicked through | Scaling, contrast theme |

@@ -10,7 +10,7 @@ Desky changes one Windows setting: the location of your desktop folder. Your fil
 
 ## The icons stay hidden
 
-Desky hides them for a moment during a switch and shows them again by itself, also after a crash. If they don't come back, start Desky, or right-click the desktop and choose **View > Show desktop icons** twice, or restart **Windows Explorer** in Task Manager.
+Desky hides them for a moment during a switch and shows them again by itself, also after a crash. If they don't come back, choose **Restore icon positions** in the tray menu, or right-click the desktop and choose **View > Show desktop icons** twice, or restart **Windows Explorer** in Task Manager.
 
 ## The desktop is empty after signing in
 
