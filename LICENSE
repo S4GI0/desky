@@ -1,9 +1,9 @@
 DESKY SOURCE AVAILABLE LICENSE (DSAL)
 Version 1.0
 
-DRAFT - prepared for approval by the copyright holder and for legal review. Not legal advice.
-
-Copyright (c) 2026 S4GI0 (https://github.com/S4GI0). All rights reserved except as stated here.
+Copyright (c) 2026 Emre Saygın Duran (S4GI0).
+https://github.com/S4GI0
+All rights reserved except as stated here.
 
 Summary (not part of the terms): You can use Desky for free, read and audit its source code, and change and build it for yourself. You may not redistribute it, sell it, or use its code in other products. This is a source-available license, not an open source license.
 
@@ -105,6 +105,11 @@ TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSOR AND CONTRIBUTORS ARE NOT
 
 (b) The Licensor may publish new versions of this license. A version of Desky stays under the license it was released with.
 
-(c) Governing law and place of jurisdiction: [TO BE DECIDED BY THE COPYRIGHT HOLDER]. Mandatory rules that protect consumers where they live remain unaffected.
+(c) This license is governed by the laws of the
+Republic of Türkiye. Subject to mandatory applicable
+law, the competent courts of Türkiye shall have
+jurisdiction over disputes arising from this license.
+Mandatory rules that protect consumers where they
+live remain unaffected.
 
 (d) For permission beyond this license, contact the Licensor: https://github.com/S4GI0/desky/issues.
