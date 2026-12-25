@@ -24,7 +24,7 @@ ISCC.exe /DVersion=0.5.0-preview.1 /DArch=x64 /DSource=..\publish\win-x64 instal
 
 ## Releasing
 
-Update the version in `Directory.Build.props` and `CHANGELOG.md`, then push a tag such as `v0.5.0-preview.1`. The Release workflow builds both architectures, signs the update manifest and creates a **draft** release for a maintainer to review. [Updates](UPDATES.md#for-maintainers) explains the signing key. A version with a hyphen is marked as a pre-release. Don't publish a stable version until the [manual checklist](TESTING.md#manual-checklist) is complete.
+Update the version in `Directory.Build.props` and `CHANGELOG.md`, then choose **Actions > Release > Run workflow** on GitHub, or push a tag such as `v0.5.0-preview.1`. The Release workflow builds both architectures, signs the update manifest and creates a **draft** release for a maintainer to review. [Updates](UPDATES.md#for-maintainers) explains the signing key. A version with a hyphen is marked as a pre-release. Don't publish a stable version until the [manual checklist](TESTING.md#manual-checklist) is complete.
 
 ## Texts for the repository and stores
 
