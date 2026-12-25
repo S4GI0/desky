@@ -1,0 +1,110 @@
+DESKY SOURCE AVAILABLE LICENSE (DSAL)
+Version 1.0
+
+DRAFT - prepared for approval by the copyright holder and for legal review. Not legal advice.
+
+Copyright (c) 2026 S4GI0 (https://github.com/S4GI0). All rights reserved except as stated here.
+
+Summary (not part of the terms): You can use Desky for free, read and audit its source code, and change and build it for yourself. You may not redistribute it, sell it, or use its code in other products. This is a source-available license, not an open source license.
+
+1. DEFINITIONS
+
+"Desky" means the Desky software: its source code, build files, documentation, graphics and Official Releases.
+
+"Licensor" means the copyright holder named above and that person's legal successors.
+
+"Official Release" means a compiled version of Desky that the Licensor publishes through an Official Channel.
+
+"Official Channel" means the source repository and the release page that the Licensor operates or names as official for Desky.
+
+"You" means the person who uses the rights in this license or, if that person acts for an organization, that organization.
+
+"Derivative" means any work that is based on Desky or contains a part of it, including modified source code and anything compiled from it.
+
+"Private Personal Use" means use by one natural person for that person's own purposes, where neither Desky nor a Derivative is made available to anyone else.
+
+"Distribute" means to make something available to another person in any form, whether or not for payment, for example by publishing, uploading, hosting, sending, lending, preinstalling or bundling it.
+
+"Third-Party Component" means a part of Desky that belongs to someone else and has its own license. These parts are listed in THIRD-PARTY-NOTICES.md.
+
+2. WHAT YOU MAY DO
+
+Subject to this license, the Licensor grants You a worldwide, non-exclusive, non-transferable and royalty-free permission to:
+
+(a) install and use Official Releases on any number of devices, for private and for business purposes, free of charge, and make the backup copies that this needs;
+
+(b) access, download, read and inspect the source code;
+
+(c) audit Desky independently for security and privacy, alone or on behalf of others, including by compiling, running, testing and analyzing it in private;
+
+(d) modify the source code for Your Private Personal Use; and
+
+(e) compile the original or modified source code for Your Private Personal Use.
+
+You may publish the results of an audit or of security research. You may include short excerpts of source code as far as they are needed to explain a finding.
+
+You may share links to Official Channels anywhere.
+
+3. WHAT YOU MAY NOT DO WITHOUT WRITTEN PERMISSION
+
+Unless the Licensor has given You separate written permission, You may not:
+
+(a) Distribute the source code of Desky, original or modified;
+
+(b) Distribute compiled versions of Desky, original or modified, including Official Releases;
+
+(c) publish or otherwise Distribute a Derivative;
+
+(d) sell, rent, lease, sublicense or otherwise make money from Desky or a Derivative;
+
+(e) use source code of Desky in another product, project or service; or
+
+(f) offer Desky or a Derivative through an app store, download website, package repository or any other channel that is not an Official Channel.
+
+Paid work that merely involves using Official Releases, such as normal business use or helping someone install one from an Official Channel, is not prohibited by (d).
+
+4. SECURITY RESEARCH AND CONTRIBUTIONS
+
+(a) You may research the security of Desky in private and report vulnerabilities to the Licensor through the way described in SECURITY.md.
+
+(b) You may propose changes to the official project. To do so, You may make and share the copies that the hosting platform of the official repository needs for a proposal, such as a fork or a pull request on that platform, for as long as they serve only that purpose. This does not include permission to publish compiled versions.
+
+(c) You keep the copyright in Your contributions. By submitting a contribution to the official project, You grant the Licensor a perpetual, worldwide, non-exclusive, royalty-free, irrevocable, transferable and sublicensable permission to use, modify, publish and Distribute it as part of Desky, under this license or any other terms. You confirm that You have the right to grant this.
+
+5. THIRD-PARTY COMPONENTS AND APPLICABLE LAW
+
+(a) Third-Party Components are licensed under their own terms. Nothing in this license restricts rights that those terms give You, and where those terms require that something may be redistributed, section 3 does not apply to that component.
+
+(b) Nothing in this license restricts rights that You have under applicable law and that cannot be limited by contract, for example statutory exceptions to copyright or the rights of consumers.
+
+(c) You must keep all copyright, license and other legal notices in every copy that You are permitted to make.
+
+6. EARLIER VERSIONS
+
+Versions of Desky up to and including 0.2.0-preview.1 were made available under the MIT License. Rights that anyone received under the MIT License for those versions remain in effect. This license applies to later versions only.
+
+7. RESERVED RIGHTS AND NAME
+
+Desky is licensed, not sold. All rights that this license does not expressly grant are reserved. This license does not grant any right to the name "Desky", its logo or its icon, except to refer to Desky truthfully.
+
+8. TERMINATION
+
+If You violate this license, the permissions in it end. They are restored if You stop the violation and correct it within 30 days after You learn of it. Permissions that the Licensor has given to others are not affected. Sections 3, 4(c), 5, 6, 7, 9 and 10 continue to apply after termination.
+
+9. NO WARRANTY
+
+DESKY IS PROVIDED FREE OF CHARGE, "AS IS" AND "AS AVAILABLE". TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSOR AND CONTRIBUTORS GIVE NO WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. YOU ARE RESPONSIBLE FOR KEEPING BACKUPS OF YOUR FILES.
+
+10. LIMITATION OF LIABILITY
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSOR AND CONTRIBUTORS ARE NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM DESKY, ITS USE OR THE INABILITY TO USE IT, INCLUDING LOSS OF DATA, PROFIT OR BUSINESS, WHETHER IN CONTRACT, TORT OR OTHERWISE, EVEN IF THEY WERE TOLD THAT SUCH DAMAGE IS POSSIBLE. THIS DOES NOT EXCLUDE LIABILITY THAT CANNOT BE EXCLUDED BY LAW, SUCH AS LIABILITY FOR INTENT OR, WHERE APPLICABLE, GROSS NEGLIGENCE.
+
+11. GENERAL
+
+(a) If a provision of this license is invalid, the others remain in effect, and the invalid provision applies as far as the law allows.
+
+(b) The Licensor may publish new versions of this license. A version of Desky stays under the license it was released with.
+
+(c) Governing law and place of jurisdiction: [TO BE DECIDED BY THE COPYRIGHT HOLDER]. Mandatory rules that protect consumers where they live remain unaffected.
+
+(d) For permission beyond this license, contact the Licensor: https://github.com/S4GI0/desky/issues.

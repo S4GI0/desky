@@ -1,0 +1,16 @@
+bin/
+obj/
+publish/
+artifacts/
+TestResults/
+.vs/
+.idea/
+.vscode/
+*.user
+*.log
+*.pfx
+*.pem
+*.key
+*.p8
+*.snk
+.env

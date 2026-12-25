@@ -1,0 +1,45 @@
+<UserControl x:Class="Desky.App.Controls.FolderAssignment" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theme="clr-namespace:Desky.App.Theme"
+             xmlns:controls="clr-namespace:Desky.App.Controls" Focusable="False">
+  <StackPanel>
+    <theme:Glass Style="{StaticResource Group}">
+      <DockPanel Margin="16,12">
+        <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Desktop}" VerticalAlignment="Top" Margin="0,2,14,0"/>
+        <StackPanel>
+          <TextBlock Text="The desktop Windows shows now"/>
+          <TextBlock x:Name="CurrentPath" Style="{StaticResource PathText}" TextWrapping="Wrap"/>
+          <theme:Reveal x:Name="UseCurrentPart"><Button x:Name="UseCurrent" HorizontalAlignment="Left" Margin="0,10,0,4" Click="OnUseCurrent"/></theme:Reveal>
+          <theme:Reveal x:Name="Assigned" IsOpen="False"><DockPanel Margin="0,10,0,0" LastChildFill="False">
+            <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Success}" VerticalAlignment="Center" Margin="0,0,8,0" TextElement.Foreground="{DynamicResource Desky.Good}"/>
+            <TextBlock x:Name="AssignedText" VerticalAlignment="Center"/>
+            <Button x:Name="Undo" Content="Undo" Margin="12,0,0,0" Click="OnUndo" AutomationProperties.Name="Don't use my current desktop here"/>
+          </DockPanel></theme:Reveal>
+          <theme:Reveal x:Name="Taken" IsOpen="False"><DockPanel Margin="0,10,0,0">
+            <Button x:Name="Revise" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Click="OnRevise"/>
+            <TextBlock x:Name="TakenText" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+          </DockPanel></theme:Reveal>
+        </StackPanel>
+      </DockPanel>
+    </theme:Glass>
+    <ContentControl x:Name="GuideTop" Focusable="False">
+      <theme:Reveal x:Name="Guide" IsOpen="False"><theme:Glass Style="{StaticResource Group}" Margin="0,8,0,0">
+        <DockPanel Margin="16,12">
+          <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Cloud}" VerticalAlignment="Top" Margin="0,2,14,0"/>
+          <StackPanel>
+            <TextBlock Style="{StaticResource Body}" Text="Desky found no sync app for this folder"/>
+            <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0" Text="You can use it as it is. To see it on your other devices, turn on syncing in an app of your choice. Desky doesn't do that for you, and it moves no files."/>
+            <DockPanel Margin="0,10,0,0">
+              <Label Foreground="{DynamicResource Desky.Text}" Content="How to sync it with" Target="{Binding ElementName=Apps}" Padding="0,0,12,0" VerticalAlignment="Center"/>
+              <ComboBox x:Name="Apps" Width="180" HorizontalAlignment="Left" SelectionChanged="OnApp"/>
+            </DockPanel>
+            <TextBlock x:Name="HowTo" Style="{StaticResource Muted}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+          </StackPanel>
+        </DockPanel>
+      </theme:Glass></theme:Reveal>
+    </ContentControl>
+    <TextBlock Style="{StaticResource Heading}" Text="Or select or create another folder" Margin="0,20,0,8"/>
+    <controls:FolderPicker x:Name="Picker"/>
+    <ContentControl x:Name="GuideBottom" Focusable="False"/>
+    <TextBlock x:Name="SyncedNote" Style="{StaticResource Muted}" Margin="0,8,0,0"/>
+  </StackPanel>
+</UserControl>

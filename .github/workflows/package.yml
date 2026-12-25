@@ -1,0 +1,63 @@
+name: Package
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      update-repository:
+        description: Where Desky looks for updates. Empty for builds that aren't released.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        arch: [x64, arm64]
+    env:
+      VERSION: ${{ inputs.version }}
+      UPDATE_REPOSITORY: ${{ inputs.update-repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Publish
+        run: dotnet publish src/Desky.App -c Release -r win-${{ matrix.arch }} -p:Version=$env:VERSION "-p:DeskyUpdateRepository=$env:UPDATE_REPOSITORY" -o publish/win-${{ matrix.arch }}
+      - name: Portable zip
+        run: |
+          $dir = "publish/win-${{ matrix.arch }}"
+          Remove-Item "$dir/*.pdb"
+          Copy-Item LICENSE, THIRD-PARTY-NOTICES.md, docs/PORTABLE.txt $dir
+          # The .NET runtime is bundled, so its notices ship too.
+          Copy-Item (Join-Path (Split-Path (Get-Command dotnet).Source) ThirdPartyNotices.txt) "$dir/DOTNET-THIRD-PARTY-NOTICES.txt"
+          Compress-Archive "$dir/*" "publish/Desky-$env:VERSION-${{ matrix.arch }}-portable.zip"
+      - name: Installer
+        run: |
+          # One known version, checked before it runs, instead of whatever the runner or a package source has today.
+          $setup = "$env:RUNNER_TEMP\innosetup.exe"
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-6_4_3/innosetup-6.4.3.exe -OutFile $setup
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne 'F3C42116542C4CC57263C5BA6C4FEABFC49FE771F2F98A79D2F7628B8762723B') { throw 'Unexpected Inno Setup download.' }
+          Start-Process $setup -Wait -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=$env:RUNNER_TEMP\inno"
+          & "$env:RUNNER_TEMP\inno\ISCC.exe" "/DVersion=$env:VERSION" "/DArch=${{ matrix.arch }}" "/DSource=..\publish\win-${{ matrix.arch }}" installer\Desky.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Desky-${{ matrix.arch }}
+          path: |
+            publish/*.zip
+            publish/*-setup.exe
+          if-no-files-found: error

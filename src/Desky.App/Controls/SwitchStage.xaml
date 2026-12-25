@@ -1,0 +1,35 @@
+<UserControl x:Class="Desky.App.Controls.SwitchStage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theme="clr-namespace:Desky.App.Theme" xmlns:controls="clr-namespace:Desky.App.Controls" Focusable="False" Height="156">
+  <theme:Glass x:Name="Pane" Radius="24" HeightAbove="10">
+    <Grid x:Name="Ground" ClipToBounds="False">
+      <!-- At rest: the desktop in use. -->
+      <StackPanel x:Name="Rest" VerticalAlignment="Center" Margin="236,0,20,0">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+          <Ellipse Style="{StaticResource Dot}" Margin="0,0,7,0"/>
+          <TextBlock Style="{StaticResource Muted}" Text="In use"/>
+        </StackPanel>
+        <TextBlock x:Name="ActiveName" Style="{StaticResource Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="ActivePath" Style="{StaticResource PathText}" Margin="0,2,0,0"/>
+        <Button x:Name="QuickButton" HorizontalAlignment="Left" Style="{StaticResource Primary}" Margin="0,12,0,0" Click="OnQuickSwitch">
+          <DockPanel>
+            <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Swap}" DockPanel.Dock="Left" Margin="-3,0,8,0"/>
+            <TextBlock x:Name="QuickText" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+          </DockPanel>
+        </Button>
+      </StackPanel>
+
+      <!-- While switching: from here to there, and what is happening. -->
+      <Grid x:Name="Way" Visibility="Collapsed" IsHitTestVisible="False">
+        <TextBlock x:Name="FromName" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" TextAlignment="Center" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+        <TextBlock x:Name="ToName" TextTrimming="CharacterEllipsis" FontSize="12" FontWeight="SemiBold" TextAlignment="Center" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+        <theme:StepTrack x:Name="Track" VerticalAlignment="Top" AutomationProperties.Name="Steps of the switch"/>
+        <TextBlock x:Name="Status" Style="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16,0,16,15" AutomationProperties.LiveSetting="Polite"/>
+      </Grid>
+
+      <!-- Two desktops that change places. Which one is in use changes after every switch. -->
+      <controls:DesktopThumbnail x:Name="First" Width="192" Height="108" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"/>
+      <controls:DesktopThumbnail x:Name="Second" Width="192" Height="108" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" Opacity="0"/>
+      <theme:Badge x:Name="Mark" Panel.ZIndex="3" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="196,117,0,0"/>
+    </Grid>
+  </theme:Glass>
+</UserControl>

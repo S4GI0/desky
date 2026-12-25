@@ -1,0 +1,3 @@
+# Public keys that sign Desky updates, one per line (base64 SubjectPublicKeyInfo, RSA, 3072 bits or more). Built into Desky.exe.
+# Create a pair with: dotnet run --project tools/Desky.ReleaseTool -- keygen <file outside the repository>
+# While this file has no key, Desky is built without updates. See docs/UPDATES.md.

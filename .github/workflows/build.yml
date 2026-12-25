@@ -1,0 +1,40 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet build Desky.slnx -c Release
+      - name: Unit tests
+        run: dotnet test Desky.slnx -c Release --no-build --logger "console;verbosity=normal"
+      # Uses the runner's own Explorer. The tests are skipped, visibly, when the runner has no desktop session.
+      - name: Real Explorer tests
+        env:
+          DESKY_SHELL_TESTS: 1
+        run: dotnet test tests/Desky.Windows.Tests -c Release --no-build --filter "FullyQualifiedName~RealExplorerTests" --logger "console;verbosity=detailed"
+
+  package:
+    needs: test
+    uses: ./.github/workflows/package.yml
+    with:
+      version: 0.0.0-ci.${{ github.run_number }}

@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # The actions are pinned to commits, so somebody has to say when there are newer ones.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+  # Tests only. Desky itself uses no packages.
+  - package-ecosystem: nuget
+    directory: /
+    schedule: { interval: monthly }

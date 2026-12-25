@@ -1,0 +1,21 @@
+<UserControl x:Class="Desky.App.HomePage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Desky.App.Controls" xmlns:theme="clr-namespace:Desky.App.Theme" Focusable="False">
+  <ScrollViewer x:Name="Scroller" Style="{StaticResource Page}">
+    <StackPanel MaxWidth="760" Margin="24,68,24,28">
+      <controls:SwitchStage x:Name="Hero" QuickSwitch="OnQuickSwitch"/>
+      <controls:IssueList x:Name="Issues" Margin="0,12,0,0"/>
+
+      <DockPanel Margin="4,14,0,8">
+        <Button x:Name="AddButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Click="OnAdd" AutomationProperties.Name="Add desktop">
+          <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Add}" Margin="0,0,6,0"/><TextBlock Text="Add desktop" VerticalAlignment="Center"/></StackPanel>
+        </Button>
+        <TextBlock Style="{StaticResource Heading}" Text="Your desktops" VerticalAlignment="Center"/>
+      </DockPanel>
+      <theme:Glass Style="{StaticResource Group}"><controls:DesktopList x:Name="Desktops"/></theme:Glass>
+
+      <theme:Reveal x:Name="SyncNote">
+        <TextBlock Style="{StaticResource Muted}" Margin="4,12,4,0" Text="Your sync app keeps the files the same on every device, not Desky. Check that app to see whether syncing is finished."/>
+      </theme:Reveal>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

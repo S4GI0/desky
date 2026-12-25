@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Desky.App/Desky.App.csproj" />
+    <Project Path="src/Desky.Core/Desky.Core.csproj" />
+    <Project Path="src/Desky.Windows/Desky.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Desky.Core.Tests/Desky.Core.Tests.csproj" />
+    <Project Path="tests/Desky.Windows.Tests/Desky.Windows.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Desky.ReleaseTool/Desky.ReleaseTool.csproj" />
+  </Folder>
+</Solution>

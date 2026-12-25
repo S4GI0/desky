@@ -1,0 +1,20 @@
+<Project>
+  <!-- Where Desky looks for updates. Built in: there is deliberately no setting, file or environment variable to change it later. -->
+  <PropertyGroup>
+    <!-- "owner/name" of the official GitHub repository. Empty: Desky is built without updates. -->
+    <DeskyUpdateRepository>S4GI0/desky</DeskyUpdateRepository>
+    <DeskyUpdateKeyFile Condition="'$(DeskyUpdateKeyFile)' == ''">$(MSBuildThisFileDirectory)update-public-key.txt</DeskyUpdateKeyFile>
+  </PropertyGroup>
+  <Target Name="ReadUpdateKeys" BeforeTargets="GetAssemblyAttributes;GenerateAssemblyInfo">
+    <!-- A build for the official repository must never listen to a test server. -->
+    <Error Condition="'$(DeskyUpdateTestServer)' != '' And ('$(DeskyUpdateRepository)' == 'S4GI0/desky' Or '$(GITHUB_ACTIONS)' == 'true')" Text="DeskyUpdateTestServer is only for local test builds with another DeskyUpdateRepository."/>
+    <ReadLinesFromFile File="$(DeskyUpdateKeyFile)"><Output TaskParameter="Lines" ItemName="_DeskyKeyLine"/></ReadLinesFromFile>
+    <ItemGroup>
+      <_DeskyKey Include="@(_DeskyKeyLine)" Condition="!$([System.String]::Copy('%(Identity)').StartsWith('#'))"/>
+      <AssemblyMetadata Include="UpdateRepository" Value="$(DeskyUpdateRepository)"/>
+      <AssemblyMetadata Include="UpdateKeys" Value="@(_DeskyKey, ' ')"/>
+      <!-- Only for testing the update workflow against a local server. Release builds leave it empty. -->
+      <AssemblyMetadata Include="UpdateTestServer" Value="$(DeskyUpdateTestServer)" Condition="'$(DeskyUpdateTestServer)' != ''"/>
+    </ItemGroup>
+  </Target>
+</Project>

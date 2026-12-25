@@ -1,0 +1,16 @@
+<UserControl x:Class="Desky.App.Controls.IssueCard" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theme="clr-namespace:Desky.App.Theme" Focusable="False">
+  <theme:Glass Style="{StaticResource Group}" Margin="0,0,0,8">
+    <DockPanel Margin="14,11,10,12">
+      <Path x:Name="Sign" Style="{StaticResource Icon}" VerticalAlignment="Top" Margin="0,0,12,0"/>
+      <Button x:Name="Dismiss" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Padding="5" VerticalAlignment="Top" Margin="8,-3,0,-3" ToolTip="Dismiss" AutomationProperties.Name="Dismiss">
+        <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Dismiss}"><Path.LayoutTransform><ScaleTransform ScaleX="0.8" ScaleY="0.8"/></Path.LayoutTransform></Path>
+      </Button>
+      <Button x:Name="Act" DockPanel.Dock="Right" Margin="12,0,4,0"/>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock x:Name="Message" Style="{StaticResource Body}"/>
+        <TextBlock x:Name="Hint" Style="{StaticResource Muted}" Margin="0,2,0,0"/>
+      </StackPanel>
+    </DockPanel>
+  </theme:Glass>
+</UserControl>

@@ -1,0 +1,484 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:theme="clr-namespace:Desky.App.Theme" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
+  <!-- Spacing uses multiples of 4. Radii follow size: capsules for controls, 10 for fields, 18 for groups, 24 for sheets. Two text sizes besides titles: 14 and 12. -->
+
+  <Style x:Key="Title" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="22"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="AutomationProperties.HeadingLevel" Value="Level1"/>
+  </Style>
+  <Style x:Key="Heading" TargetType="TextBlock">
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="AutomationProperties.HeadingLevel" Value="Level2"/>
+  </Style>
+  <Style x:Key="Body" TargetType="TextBlock">
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="LineHeight" Value="20"/>
+  </Style>
+  <Style x:Key="Muted" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Desky.TextMuted}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="LineHeight" Value="17"/>
+  </Style>
+  <Style x:Key="PathText" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+    <Setter Property="TextWrapping" Value="NoWrap"/>
+    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+  </Style>
+  <!-- Appears only when it has something to say. -->
+  <Style x:Key="Advice" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+    <Setter Property="Foreground" Value="{DynamicResource Desky.Caution}"/>
+    <Setter Property="Margin" Value="0,6,0,0"/>
+    <Style.Triggers>
+      <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Icon" TargetType="Path">
+    <Setter Property="Width" Value="20"/>
+    <Setter Property="Height" Value="20"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Fill" Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}"/>
+  </Style>
+
+  <!-- A pane that groups things. -->
+  <Style x:Key="Group" TargetType="theme:Glass">
+    <Setter Property="Radius" Value="18"/>
+    <Setter Property="HeightAbove" Value="5"/>
+  </Style>
+  <Style x:Key="Separator" TargetType="Border">
+    <Setter Property="Height" Value="1"/>
+    <Setter Property="Margin" Value="16,0"/>
+    <Setter Property="Background" Value="{DynamicResource Desky.Line}"/>
+  </Style>
+  <!-- Menus, lists and tips. Their shadow follows Windows' setting "Show shadows under windows". -->
+  <Style x:Key="PopupPane" TargetType="theme:Glass">
+    <Setter Property="IsLit" Value="False"/>
+    <Setter Property="Margin" Value="0,4,0,0"/>
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Path=(SystemParameters.DropShadow)}" Value="True"><Setter Property="HeightAbove" Value="9"/><Setter Property="Margin" Value="14,4,14,18"/></DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <!-- A setting: title and explanation on the left, control on the right. -->
+  <Style x:Key="SettingRow" TargetType="DockPanel">
+    <Setter Property="Margin" Value="16,13"/>
+  </Style>
+  <!-- Marks the desktop in use. The brand color means only this. -->
+  <Style x:Key="Dot" TargetType="Ellipse">
+    <Setter Property="Width" Value="7"/>
+    <Setter Property="Height" Value="7"/>
+    <Setter Property="Fill" Value="{DynamicResource Desky.Brand}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+
+  <Style x:Key="Focus">
+    <Setter Property="Control.Template">
+      <Setter.Value><ControlTemplate><Rectangle Margin="-3" RadiusX="19" RadiusY="19" Stroke="{DynamicResource Desky.Text}" StrokeThickness="2"/></ControlTemplate></Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="FocusSquare">
+    <Setter Property="Control.Template">
+      <Setter.Value><ControlTemplate><Rectangle Margin="1" RadiusX="13" RadiusY="13" Stroke="{DynamicResource Desky.Text}" StrokeThickness="2"/></ControlTemplate></Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ==== Buttons: capsules of glass ==== -->
+  <Style x:Key="ButtonBase" TargetType="Button">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Desky.Text}"/>
+    <Setter Property="Background" Value="{DynamicResource Desky.Control}"/>
+    <Setter Property="Padding" Value="15,6,15,7"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid theme:Touch.Pressed="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}" theme:Touch.Enabled="{Binding IsEnabled, RelativeSource={RelativeSource TemplatedParent}}">
+            <theme:Glass Fill="{TemplateBinding Background}" Radius="99" HeightAbove="3">
+              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </theme:Glass>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="Button" BasedOn="{StaticResource ButtonBase}"/>
+
+  <!-- The one most likely next step. -->
+  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+    <Setter Property="Foreground" Value="{DynamicResource Desky.OnPrimary}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid theme:Touch.Pressed="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}" theme:Touch.Enabled="{Binding IsEnabled, RelativeSource={RelativeSource TemplatedParent}}">
+            <theme:Glass Fill="{DynamicResource Desky.Primary}" Edge="{x:Null}" Rim="{x:Null}" IsLit="False" Radius="99" HeightAbove="5">
+              <Grid>
+                <Border CornerRadius="17" Background="{DynamicResource Desky.PrimaryHover}" theme:Touch.VisibleWhen="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}"/>
+                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+              </Grid>
+            </theme:Glass>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- For secondary actions and icon buttons: glass appears under the pointer. -->
+  <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+    <Setter Property="Padding" Value="10,6"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent" theme:Touch.Pressed="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}" theme:Touch.Enabled="{Binding IsEnabled, RelativeSource={RelativeSource TemplatedParent}}">
+            <theme:Glass Fill="{DynamicResource Desky.Control}" Radius="99" theme:Touch.VisibleWhen="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Minimize, maximize, close. Not in the Tab order, as in every window; Alt+Space opens their menu. -->
+  <Style x:Key="Caption" TargetType="Button" BasedOn="{StaticResource Quiet}">
+    <Setter Property="Width" Value="32"/>
+    <Setter Property="Height" Value="32"/>
+    <Setter Property="Margin" Value="1,0"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+  </Style>
+  <Style x:Key="CaptionSign" TargetType="Path">
+    <Setter Property="Width" Value="10"/>
+    <Setter Property="Height" Value="10"/>
+    <Setter Property="Stroke" Value="{DynamicResource Desky.Text}"/>
+    <Setter Property="StrokeThickness" Value="1.2"/>
+    <Setter Property="StrokeStartLineCap" Value="Round"/>
+    <Setter Property="StrokeEndLineCap" Value="Round"/>
+  </Style>
+
+  <!-- ==== Switch ==== -->
+  <Style TargetType="theme:Toggle">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Margin" Value="16,0,0,0"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="theme:Toggle">
+          <Grid Width="42" Height="24" Background="Transparent" theme:Touch.Enabled="{Binding IsEnabled, RelativeSource={RelativeSource TemplatedParent}}">
+            <Border CornerRadius="12" Background="{DynamicResource Desky.Well}" BorderBrush="{DynamicResource Desky.ControlLine}" BorderThickness="1"/>
+            <Border x:Name="On" CornerRadius="12" Background="{DynamicResource Desky.Primary}"/>
+            <Grid x:Name="Knob" Width="18" Height="18" HorizontalAlignment="Left" Margin="3,0,0,0">
+              <Border CornerRadius="9" Background="{DynamicResource Desky.ControlLine}"/>
+              <Border CornerRadius="9" Background="{DynamicResource Desky.OnPrimary}" theme:Touch.VisibleWhen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}"/>
+            </Grid>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ==== Choices side by side ==== -->
+  <Style x:Key="Segment" TargetType="ListBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Desky.Text}"/>
+    <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid Background="Transparent" MinHeight="28" theme:Touch.Enabled="{Binding IsEnabled, RelativeSource={RelativeSource TemplatedParent}}">
+            <Border x:Name="Hover" CornerRadius="14" Background="{DynamicResource Desky.Hover}" theme:Touch.VisibleWhen="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}"/>
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,4,10,5"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Hover" Property="Visibility" Value="Hidden"/><Setter Property="Foreground" Value="{DynamicResource Desky.OnLens}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="theme:Segmented">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="ItemContainerStyle" Value="{StaticResource Segment}"/>
+    <Setter Property="KeyboardNavigation.TabNavigation" Value="Once"/>
+    <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Contained"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Background" Value="{DynamicResource Desky.Well}"/>
+    <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></Setter.Value></Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="theme:Segmented">
+          <Border CornerRadius="17" Background="{TemplateBinding Background}" Padding="3">
+            <Grid>
+              <Canvas><theme:Glass x:Name="Lens" Fill="{DynamicResource Desky.Glass.Lens}" Radius="99" HeightAbove="4" IsLit="False"/></Canvas>
+              <ItemsPresenter/>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- A radio button that looks like a list row. -->
+  <Style x:Key="ChoiceRow" TargetType="RadioButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusSquare}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Desky.Text}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Grid Background="Transparent" theme:Touch.Depth="0.985" theme:Touch.Pressed="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}">
+            <Border CornerRadius="13" Background="{DynamicResource Desky.Hover}" theme:Touch.VisibleWhen="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}"/>
+            <theme:Glass Radius="13" Fill="{DynamicResource Desky.Control}" HeightAbove="3" IsLit="False" theme:Touch.VisibleWhen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}"/>
+            <DockPanel Margin="12,7">
+              <Grid DockPanel.Dock="Right" Width="18" Height="18" Margin="12,0,0,0" VerticalAlignment="Center">
+                <Ellipse Stroke="{DynamicResource Desky.ControlLine}" StrokeThickness="1"/>
+                <Ellipse Stroke="{DynamicResource Desky.Primary}" StrokeThickness="5.5" Fill="{DynamicResource Desky.OnPrimary}" theme:Touch.VisibleWhen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}"/>
+              </Grid>
+              <ContentPresenter VerticalAlignment="Center"/>
+            </DockPanel>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ==== Text field ==== -->
+  <Style TargetType="TextBox">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Desky.Text}"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource Desky.Text}"/>
+    <Setter Property="SelectionBrush" Value="{DynamicResource Desky.Brand}"/>
+    <Setter Property="Padding" Value="10,7,10,8"/>
+    <Setter Property="AllowDrop" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Grid theme:Touch.Enabled="{Binding IsEnabled, RelativeSource={RelativeSource TemplatedParent}}">
+            <Border CornerRadius="10" Background="{DynamicResource Desky.Field}" BorderBrush="{DynamicResource Desky.ControlLine}" BorderThickness="1"/>
+            <Border CornerRadius="10" BorderBrush="{DynamicResource Desky.Text}" BorderThickness="2" theme:Touch.VisibleWhen="{Binding IsKeyboardFocused, RelativeSource={RelativeSource TemplatedParent}}"/>
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ==== Drop-down list ==== -->
+  <Style TargetType="ComboBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Desky.Text}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBoxItem">
+          <Border x:Name="Back" CornerRadius="9" Padding="10,6,10,7" Background="Transparent" SnapsToDevicePixels="True">
+            <DockPanel>
+              <Path x:Name="Tick" DockPanel.Dock="Right" Style="{StaticResource Icon}" Data="{StaticResource Icon.Check}" Margin="12,0,0,0" Visibility="Hidden"/>
+              <ContentPresenter VerticalAlignment="Center"/>
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tick" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Back" Property="Background" Value="{DynamicResource Desky.Primary}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Desky.OnPrimary}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Desky.Text}"/>
+    <Setter Property="MaxDropDownHeight" Value="320"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid theme:Touch.Enabled="{Binding IsEnabled, RelativeSource={RelativeSource TemplatedParent}}">
+            <ToggleButton OverridesDefaultStyle="True" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+              <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                  <theme:Glass Fill="{DynamicResource Desky.Control}" Radius="99" HeightAbove="3">
+                    <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0" Data="M0,3 L4,-1 L8,3 M0,8 L4,12 L8,8" Stroke="{DynamicResource Desky.TextMuted}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                  </theme:Glass>
+                </ControlTemplate>
+              </ToggleButton.Template>
+            </ToggleButton>
+            <ContentPresenter Margin="15,6,34,7" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+            <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="2" AllowsTransparency="True" Focusable="False" IsOpen="{TemplateBinding IsDropDownOpen}">
+              <Grid theme:Touch.Opens="{TemplateBinding IsDropDownOpen}">
+                <theme:Glass MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Fill="{DynamicResource Desky.Menu}" Radius="14" Style="{StaticResource PopupPane}">
+                  <ScrollViewer Margin="5" Focusable="False" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+                </theme:Glass>
+              </Grid>
+            </Popup>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ==== Menus and tips. They open in their own small windows, where nothing behind can be blurred, so they are nearly opaque. ==== -->
+  <Style TargetType="ContextMenu">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Foreground" Value="{DynamicResource Desky.Text}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="HasDropShadow" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Grid theme:Touch.Opens="{Binding IsOpen, RelativeSource={RelativeSource TemplatedParent}}">
+            <theme:Glass MinWidth="200" Fill="{DynamicResource Desky.Menu}" Radius="14" Style="{StaticResource PopupPane}">
+              <ItemsPresenter Margin="5" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            </theme:Glass>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="MenuItem">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Desky.Text}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Border x:Name="Back" CornerRadius="9" Padding="10,6,10,7" Background="Transparent">
+            <DockPanel>
+              <ContentPresenter x:Name="Mark" ContentSource="Icon" Margin="0,0,9,0" VerticalAlignment="Center"/>
+              <TextBlock x:Name="Keys" DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" FontSize="12" Margin="24,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Desky.TextMuted}"/>
+              <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Icon" Value="{x:Null}"><Setter TargetName="Mark" Property="Visibility" Value="Collapsed"/></Trigger>
+            <Trigger Property="InputGestureText" Value=""><Setter TargetName="Keys" Property="Visibility" Value="Collapsed"/></Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Back" Property="Background" Value="{DynamicResource Desky.Primary}"/>
+              <Setter TargetName="Keys" Property="Foreground" Value="{DynamicResource Desky.OnPrimary}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Desky.OnPrimary}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Back" Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Separator"><Border Height="1" Margin="10,5" Background="{DynamicResource Desky.Line}"/></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ToolTip">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Foreground" Value="{DynamicResource Desky.Text}"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="HasDropShadow" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToolTip">
+          <Grid theme:Touch.Opens="{Binding IsOpen, RelativeSource={RelativeSource TemplatedParent}}">
+            <theme:Glass Fill="{DynamicResource Desky.Menu}" Radius="9" Style="{StaticResource PopupPane}"><ContentPresenter Margin="9,5,9,6" MaxWidth="420"/></theme:Glass>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ==== Scrolling: the bar floats over the content and gets stronger under the pointer. ==== -->
+  <Style x:Key="ScrollStep" TargetType="RepeatButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ScrollBar">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Width" Value="12"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Grid Background="Transparent">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource ScrollStep}" Command="ScrollBar.PageUpCommand"/></Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource ScrollStep}" Command="ScrollBar.PageDownCommand"/></Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb MinHeight="32">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Grid Background="Transparent">
+                        <Border Width="5" CornerRadius="2.5" Background="{DynamicResource Desky.ControlLine}" Opacity="0.55"/>
+                        <Border Width="7" CornerRadius="3.5" Background="{DynamicResource Desky.ControlLine}" theme:Touch.VisibleWhen="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}"/>
+                      </Grid>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ScrollViewer">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
+          <Grid Background="{TemplateBinding Background}">
+            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" CanContentScroll="{TemplateBinding CanContentScroll}" CanHorizontallyScroll="False" CanVerticallyScroll="False" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Margin="{TemplateBinding Padding}"/>
+            <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Margin="{TemplateBinding BorderThickness}" Cursor="Arrow" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}" Minimum="0" Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" AutomationProperties.AutomationId="VerticalScrollBar"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- A whole page: its content passes under the floating title bar, its scroll bar doesn't. BorderThickness is that inset. -->
+  <Style x:Key="Page" TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="BorderThickness" Value="0,56,2,12"/>
+  </Style>
+
+  <!-- ==== Windows ==== -->
+  <Style TargetType="theme:DeskyWindow">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="theme:DeskyWindow">
+          <Grid x:Name="Root">
+            <Border Background="{DynamicResource Desky.Window}"/>
+            <AdornerDecorator><ContentPresenter/></AdornerDecorator>
+            <StackPanel x:Name="Buttons" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,7,0">
+              <Button x:Name="Minimize" Style="{StaticResource Caption}" Command="SystemCommands.MinimizeWindowCommand" AutomationProperties.Name="Minimize"><Path Style="{StaticResource CaptionSign}" Data="M0,5 L10,5"/></Button>
+              <Button x:Name="Maximize" Style="{StaticResource Caption}" Command="SystemCommands.MaximizeWindowCommand" AutomationProperties.Name="Maximize"><Path x:Name="MaximizeSign" Style="{StaticResource CaptionSign}" Data="M2,0.6 H8 A1.4,1.4 0 0 1 9.4,2 V8 A1.4,1.4 0 0 1 8,9.4 H2 A1.4,1.4 0 0 1 0.6,8 V2 A1.4,1.4 0 0 1 2,0.6 Z"/></Button>
+              <Button Style="{StaticResource Caption}" Command="SystemCommands.CloseWindowCommand" AutomationProperties.Name="Close"><Path Style="{StaticResource CaptionSign}" Data="M0.7,0.7 L9.3,9.3 M9.3,0.7 L0.7,9.3"/></Button>
+            </StackPanel>
+            <Image x:Name="PART_Before" Focusable="False" Stretch="Fill" Opacity="0" IsHitTestVisible="False"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <!-- Windows places a maximized window a little beyond the screen. -->
+            <Trigger Property="WindowState" Value="Maximized">
+              <Setter TargetName="Root" Property="Margin" Value="7"/>
+              <Setter TargetName="MaximizeSign" Property="Data" Value="M1.6,3 H6 A1,1 0 0 1 7,4 V8.4 A1,1 0 0 1 6,9.4 H1.6 A1,1 0 0 1 0.6,8.4 V4 A1,1 0 0 1 1.6,3 Z M3.4,0.6 H8 A1.4,1.4 0 0 1 9.4,2 V6.6"/>
+              <Setter TargetName="Maximize" Property="AutomationProperties.Name" Value="Restore"/>
+            </Trigger>
+            <Trigger Property="ResizeMode" Value="NoResize">
+              <Setter TargetName="Minimize" Property="Visibility" Value="Collapsed"/>
+              <Setter TargetName="Maximize" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="IsActive" Value="False"><Setter TargetName="Buttons" Property="Opacity" Value="0.55"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

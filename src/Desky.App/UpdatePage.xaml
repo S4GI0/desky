@@ -1,0 +1,48 @@
+<UserControl x:Class="Desky.App.UpdatePage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theme="clr-namespace:Desky.App.Theme" xmlns:controls="clr-namespace:Desky.App.Controls" Focusable="False">
+  <StackPanel>
+    <controls:IssueList x:Name="Issues"/>
+    <theme:Glass Style="{StaticResource Group}">
+      <StackPanel>
+        <DockPanel Margin="16,14">
+          <Image Source="Assets/Desky.png" Width="44" Height="44" Margin="0,0,14,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <Button x:Name="CheckButton" DockPanel.Dock="Right" Content="Check now" Margin="16,0,0,0" Click="OnCheck"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="StatusText" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock x:Name="DetailText" Style="{StaticResource Muted}"/>
+          </StackPanel>
+        </DockPanel>
+        <theme:Reveal x:Name="ProgressPart" IsOpen="False"><theme:StepTrack x:Name="Progress" Margin="16,2,16,16" Ink="{DynamicResource Desky.Primary}" AutomationProperties.Name="Update progress"/></theme:Reveal>
+        <theme:Reveal x:Name="InstallPart" IsOpen="False">
+          <StackPanel>
+            <Border Style="{StaticResource Separator}"/>
+            <DockPanel Style="{StaticResource SettingRow}">
+              <Grid DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center">
+                <Button x:Name="CancelButton" Content="Cancel" HorizontalAlignment="Right" Visibility="Collapsed" Click="OnCancel"/>
+                <Button x:Name="InstallButton" Content="Update now" MinWidth="110" HorizontalAlignment="Right" Style="{StaticResource Primary}" Click="OnInstall"/>
+              </Grid>
+              <TextBlock x:Name="FooterText" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+            </DockPanel>
+          </StackPanel>
+        </theme:Reveal>
+      </StackPanel>
+    </theme:Glass>
+
+    <theme:Glass Style="{StaticResource Group}" Margin="0,12,0,0">
+      <DockPanel Style="{StaticResource SettingRow}">
+        <theme:Toggle x:Name="AutomaticBox" DockPanel.Dock="Right" AutomationProperties.Name="Check for updates automatically" Click="OnAutomatic"/>
+        <StackPanel>
+          <TextBlock Text="Check automatically" FontSize="14"/>
+          <TextBlock Style="{StaticResource Muted}" Text="Once a day, Desky asks GitHub for new versions. GitHub sees your IP address, as with any website. Nothing is installed until you choose to."/>
+        </StackPanel>
+      </DockPanel>
+    </theme:Glass>
+
+    <theme:Reveal x:Name="NotesPanel" IsOpen="False">
+      <StackPanel>
+        <TextBlock Style="{StaticResource Heading}" Text="What's new" Margin="4,20,0,4"/>
+        <StackPanel x:Name="Notes" Margin="4,0"/>
+      </StackPanel>
+    </theme:Reveal>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,139 @@
+<UserControl x:Class="Desky.App.SettingsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Desky.App.Controls" xmlns:theme="clr-namespace:Desky.App.Theme" Focusable="False">
+  <ScrollViewer x:Name="Scroller" Style="{StaticResource Page}">
+    <StackPanel MaxWidth="760" Margin="24,68,24,28">
+      <theme:Segmented x:Name="Sections" Margin="0,0,0,16" AutomationProperties.Name="Settings sections">
+        <ListBoxItem Content="General"/>
+        <ListBoxItem Content="Switching"/>
+        <ListBoxItem Content="Icons"/>
+        <ListBoxItem Content="Updates"/>
+        <ListBoxItem Content="Advanced"/>
+      </theme:Segmented>
+      <controls:IssueList x:Name="Issues"/>
+      <theme:Stage x:Name="Pages" KeepPages="True">
+        <StackPanel x:Name="GeneralPart">
+          <theme:Glass Style="{StaticResource Group}">
+          <StackPanel>
+            <DockPanel Style="{StaticResource SettingRow}">
+              <theme:Toggle x:Name="StartupBox" DockPanel.Dock="Right" AutomationProperties.Name="Start with Windows"/>
+              <StackPanel>
+                <TextBlock Text="Start with Windows"/>
+                <TextBlock Style="{StaticResource Muted}" Text="Shortcuts work only while Desky is running."/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Separator}"/>
+            <DockPanel Style="{StaticResource SettingRow}">
+              <theme:Segmented x:Name="AppearanceBox" DockPanel.Dock="Right" Margin="16,0,0,0" AutomationProperties.Name="Appearance">
+                <ListBoxItem Content="System" ToolTip="Same as Windows"/>
+                <ListBoxItem Content="Light"/>
+                <ListBoxItem Content="Dark"/>
+              </theme:Segmented>
+              <TextBlock Text="Appearance" VerticalAlignment="Center"/>
+            </DockPanel>
+            <Border Style="{StaticResource Separator}"/>
+            <DockPanel Style="{StaticResource SettingRow}">
+              <theme:Toggle x:Name="MotionBox" DockPanel.Dock="Right" AutomationProperties.Name="Reduce motion"/>
+              <StackPanel>
+                <TextBlock Text="Reduce motion"/>
+                <TextBlock x:Name="MotionNote" Style="{StaticResource Muted}" Text="Replaces movement with short fades."/>
+              </StackPanel>
+            </DockPanel>
+          </StackPanel>
+        </theme:Glass>
+        </StackPanel>
+        <StackPanel x:Name="SwitchingPart">
+          <theme:Glass Style="{StaticResource Group}">
+          <StackPanel>
+            <DockPanel Style="{StaticResource SettingRow}">
+              <controls:HotkeyBox x:Name="KeyBox" DockPanel.Dock="Right" Width="190" VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="Quick switch shortcut"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Shortcut"/>
+                <TextBlock Style="{StaticResource Muted}" Text="Click the field and press the keys. Backspace clears it."/>
+                <TextBlock Style="{StaticResource Advice}" Text="{Binding Advice, ElementName=KeyBox}"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Separator}"/>
+            <DockPanel Style="{StaticResource SettingRow}">
+              <theme:Segmented x:Name="ModeBox" DockPanel.Dock="Right" Margin="16,0,0,0" AutomationProperties.Name="What quick switch does">
+                <ListBoxItem Content="Next" ToolTip="The next desktop in the list"/>
+                <ListBoxItem Content="Last used" ToolTip="Back and forth between two desktops"/>
+                <ListBoxItem Content="Menu" ToolTip="Choose from a menu"/>
+              </theme:Segmented>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Quick switch goes to"/>
+                <TextBlock Style="{StaticResource Muted}" Text="Matters with more than two desktops."/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Separator}"/>
+            <DockPanel Style="{StaticResource SettingRow}">
+              <Button x:Name="LauncherButton" DockPanel.Dock="Right" Content="Create" Margin="16,0,0,0" VerticalAlignment="Center" Click="OnCreateLauncher" AutomationProperties.Name="Create taskbar button"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Taskbar button"/>
+                <TextBlock Style="{StaticResource Muted}" Text="Adds “Desky Quick Switch” to Start. Right-click it there and choose Pin to taskbar."/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Separator}"/>
+            <DockPanel Style="{StaticResource SettingRow}">
+              <theme:Toggle x:Name="MenuBox" DockPanel.Dock="Right" AutomationProperties.Name="Right-click menu"/>
+              <StackPanel>
+                <TextBlock Text="Right-click menu"/>
+                <TextBlock x:Name="MenuNote" Style="{StaticResource Muted}"/>
+              </StackPanel>
+            </DockPanel>
+          </StackPanel>
+        </theme:Glass>
+        </StackPanel>
+        <StackPanel x:Name="IconsPart">
+          <theme:Glass Style="{StaticResource Group}">
+          <StackPanel>
+            <DockPanel Style="{StaticResource SettingRow}">
+              <StackPanel>
+                <TextBlock Text="Icon positions are part of every switch"/>
+                <TextBlock Style="{StaticResource Muted}" Text="Desky saves them on the desktop you leave and restores them on the next one. In between, it doesn't look at your icons. Positions stay on this PC."/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Separator}"/>
+            <DockPanel Style="{StaticResource SettingRow}">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                <Button x:Name="SaveLayoutButton" Content="Save" Click="OnSaveLayout" AutomationProperties.Name="Save icon positions now"/>
+                <Button x:Name="RestoreLayoutButton" Content="Restore" Margin="8,0,0,0" Click="OnRestoreLayout" AutomationProperties.Name="Restore icon positions now"/>
+              </StackPanel>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Save or restore now"/>
+                <TextBlock Style="{StaticResource Muted}" Text="For example after you connect a monitor. Each monitor setup keeps its own positions."/>
+              </StackPanel>
+            </DockPanel>
+          </StackPanel>
+        </theme:Glass>
+        </StackPanel>
+        <StackPanel x:Name="UpdatesPart">
+          <ContentControl x:Name="UpdateHost" Focusable="False"/>
+        </StackPanel>
+        <StackPanel x:Name="AdvancedPart">
+          <theme:Glass Style="{StaticResource Group}">
+          <StackPanel>
+            <DockPanel Style="{StaticResource SettingRow}">
+              <theme:Toggle x:Name="RestartBox" DockPanel.Dock="Right" AutomationProperties.Name="Restart Explorer if needed"/>
+              <StackPanel>
+                <TextBlock Text="Restart Explorer if needed"/>
+                <TextBlock Style="{StaticResource Muted}" Text="Only if a new desktop doesn't appear. Closes folder windows and interrupts file copies, so leave it off unless switching fails."/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Separator}"/>
+            <DockPanel Style="{StaticResource SettingRow}">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                <Button Content="Save report…" Click="OnExport"/>
+                <Button Content="Data folder" Margin="8,0,0,0" Click="OnOpenData"/>
+              </StackPanel>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Diagnostic report"/>
+                <TextBlock Style="{StaticResource Muted}" Text="Has no file names, folder paths or user names. Nothing is sent."/>
+              </StackPanel>
+            </DockPanel>
+          </StackPanel>
+        </theme:Glass>
+        </StackPanel>
+      </theme:Stage>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

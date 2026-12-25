@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../eng/Updates.props" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Desky</AssemblyName>
+    <RootNamespace>Desky.App</RootNamespace>
+    <Description>Different devices. Same desktop.</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/Desky.ico</ApplicationIcon>
+    <StartupObject>Desky.App.Program</StartupObject>
+    <!-- WPF0001: Application.ThemeMode, WPF's built-in Windows 11 look, is still marked experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <!-- Desky idles in the background all day: prefer a small footprint over throughput. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Desky's windows are opaque, so WPF's Fluent theme must not put a see-through backdrop into them. -->
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Appearance.DisableFluentThemeWindowBackdrop" Value="true" />
+  </ItemGroup>
+  <!-- One self-contained Desky.exe plus WPF's native libraries next to it; nothing is unpacked to a temporary folder. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Program.Main starts the app, so App.xaml must not generate its own entry point. -->
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+    <ProjectReference Include="../Desky.Windows/Desky.Windows.csproj" />
+    <Resource Include="Assets/Desky.png" />
+    <Resource Include="Assets/Desky.ico" />
+    <Resource Include="Theme/Shaders/Lens.ps" />
+    <!-- Explorer shows it next to the desktop in use, so it has to be a file. -->
+    <Content Include="Assets/check.ico" Link="check.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <!-- Shown in About, so the license terms travel with the executable. -->
+    <Resource Include="../../LICENSE" Link="Legal/LICENSE.txt" />
+    <Resource Include="../../THIRD-PARTY-NOTICES.md" Link="Legal/NOTICES.txt" />
+    <Resource Include="../../PRIVACY.md" Link="Legal/PRIVACY.txt" />
+  </ItemGroup>
+</Project>

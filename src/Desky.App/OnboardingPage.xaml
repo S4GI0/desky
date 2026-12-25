@@ -1,0 +1,133 @@
+<UserControl x:Class="Desky.App.OnboardingPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theme="clr-namespace:Desky.App.Theme"
+             xmlns:controls="clr-namespace:Desky.App.Controls" Focusable="False">
+  <Grid>
+    <ScrollViewer x:Name="Scroller" Style="{StaticResource Page}" BorderThickness="0,56,2,84">
+      <Grid MaxWidth="744" Margin="32,68,32,96">
+      <theme:Stage x:Name="Steps" KeepPages="True">
+        <StackPanel>
+          <Border Height="164"/>
+          <TextBlock Style="{StaticResource Title}" FontSize="24" Text="Different devices. Same desktop."/>
+          <TextBlock Style="{StaticResource Body}" Margin="0,8,0,0" Text="Keep more than one desktop and switch between them with one click. Put one in a synced folder and it follows you to every PC, with your icons where you left them."/>
+          <Grid Margin="0,24,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+            <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Shield}" VerticalAlignment="Top" Margin="0,0,14,16"/>
+            <TextBlock Grid.Column="1" Style="{StaticResource Body}" Margin="0,0,0,16" Text="Your files stay where they are. Desky only tells Windows which folder to show as your desktop."/>
+            <Path Grid.Row="1" Style="{StaticResource Icon}" Data="{StaticResource Icon.Cloud}" VerticalAlignment="Top" Margin="0,0,14,0"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Body}" Text="Syncing is done by an app you choose, such as Google Drive. Desky itself has no account and doesn't track you."/>
+          </Grid>
+          <TextBlock Style="{StaticResource Muted}" Margin="0,24,0,0" Text="Free. Source-available. Privacy-first."/>
+        </StackPanel>
+
+        <StackPanel>
+          <TextBlock Style="{StaticResource Title}" Text="Which desktops do you want?"/>
+          <TextBlock Style="{StaticResource Body}" Margin="0,8,0,16" Text="The Universal Desktop is the one for all your devices. A local desktop is for this PC only. You can add more and change this at any time."/>
+          <theme:Glass Style="{StaticResource Group}">
+            <StackPanel x:Name="Kinds" Margin="4" KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabNavigation="Once">
+              <RadioButton x:Name="Both" IsChecked="True" Style="{StaticResource ChoiceRow}" AutomationProperties.Name="Universal and local">
+                <StackPanel><TextBlock Text="Universal and local"/><TextBlock Style="{StaticResource Muted}" Text="One desktop for all your devices and one for this PC"/></StackPanel>
+              </RadioButton>
+              <RadioButton x:Name="OnlyLocal" Style="{StaticResource ChoiceRow}" AutomationProperties.Name="Only local">
+                <StackPanel><TextBlock Text="Only local"/><TextBlock Style="{StaticResource Muted}" Text="Two or more desktops on this PC, for example work and private. No sync app needed"/></StackPanel>
+              </RadioButton>
+              <RadioButton x:Name="OnlyUniversal" Style="{StaticResource ChoiceRow}" AutomationProperties.Name="Only universal">
+                <StackPanel><TextBlock Text="Only universal"/><TextBlock Style="{StaticResource Muted}" Text="The same single desktop on all your devices"/></StackPanel>
+              </RadioButton>
+            </StackPanel>
+          </theme:Glass>
+        </StackPanel>
+
+        <StackPanel>
+          <TextBlock x:Name="FirstTitle" Style="{StaticResource Title}" Margin="0,0,112,0"/>
+          <TextBlock x:Name="FirstText" Style="{StaticResource Body}" Margin="0,8,112,16"/>
+          <controls:FolderAssignment x:Name="First"/>
+        </StackPanel>
+
+        <StackPanel>
+          <TextBlock x:Name="SecondTitle" Style="{StaticResource Title}" Margin="0,0,112,0"/>
+          <TextBlock x:Name="SecondText" Style="{StaticResource Body}" Margin="0,8,112,16"/>
+          <controls:FolderAssignment x:Name="Second"/>
+        </StackPanel>
+
+        <StackPanel>
+          <TextBlock x:Name="SwitchingTitle" Style="{StaticResource Title}"/>
+          <TextBlock x:Name="SwitchingText" Style="{StaticResource Body}" Margin="0,8,0,16"/>
+          <theme:Glass Style="{StaticResource Group}">
+            <StackPanel>
+              <StackPanel x:Name="FasterWays">
+              <DockPanel Style="{StaticResource SettingRow}">
+                <controls:HotkeyBox x:Name="KeyBox" DockPanel.Dock="Right" Width="180" VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="Quick switch shortcut"/>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="Shortcut"/>
+                  <TextBlock Style="{StaticResource Muted}" Text="Click the field and press the keys. Backspace clears it."/>
+                  <TextBlock Style="{StaticResource Advice}" Text="{Binding Advice, ElementName=KeyBox}"/>
+                </StackPanel>
+              </DockPanel>
+              <Border Style="{StaticResource Separator}"/>
+              <DockPanel Style="{StaticResource SettingRow}">
+                <theme:Toggle x:Name="LauncherBox" DockPanel.Dock="Right" IsChecked="True" AutomationProperties.Name="Taskbar button"/>
+                <StackPanel>
+                  <TextBlock Text="Taskbar button"/>
+                  <TextBlock Style="{StaticResource Muted}" Text="Adds “Desky Quick Switch” to Start, ready to pin to your taskbar."/>
+                </StackPanel>
+              </DockPanel>
+              <Border Style="{StaticResource Separator}"/>
+              </StackPanel>
+              <DockPanel Style="{StaticResource SettingRow}">
+                <theme:Toggle x:Name="StartupBox" DockPanel.Dock="Right" IsChecked="True" AutomationProperties.Name="Start with Windows"/>
+                <StackPanel>
+                  <TextBlock Text="Start with Windows"/>
+                  <TextBlock Style="{StaticResource Muted}" Text="Keeps Desky ready, and shows your desktop again if a sync drive connects late."/>
+                </StackPanel>
+              </DockPanel>
+            </StackPanel>
+          </theme:Glass>
+          <controls:IssueList x:Name="FinishProblems" Margin="0,12,0,0"/>
+        </StackPanel>
+
+        <StackPanel>
+          <TextBlock Style="{StaticResource Title}" Text="You're ready"/>
+          <TextBlock x:Name="ReadyText" Style="{StaticResource Body}" Margin="0,8,0,20"/>
+          <theme:Glass Style="{StaticResource Group}">
+            <StackPanel>
+              <DockPanel Style="{StaticResource SettingRow}">
+                <Path x:Name="FirstIcon" Style="{StaticResource Icon}" VerticalAlignment="Top" Margin="0,0,14,0"/>
+                <TextBlock x:Name="FirstInUse" DockPanel.Dock="Right" Text="In use now" Foreground="{DynamicResource Desky.BrandText}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                <StackPanel>
+                  <TextBlock x:Name="FirstName"/>
+                  <TextBlock x:Name="FirstPath" Style="{StaticResource PathText}"/>
+                </StackPanel>
+              </DockPanel>
+              <Border Style="{StaticResource Separator}"/>
+              <DockPanel x:Name="SecondRow" Style="{StaticResource SettingRow}">
+                <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Desktop}" VerticalAlignment="Top" Margin="0,0,14,0"/>
+                <TextBlock x:Name="SecondInUse" DockPanel.Dock="Right" Text="In use now" Foreground="{DynamicResource Desky.BrandText}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                <StackPanel>
+                  <TextBlock x:Name="SecondName"/>
+                  <TextBlock x:Name="SecondPath" Style="{StaticResource PathText}"/>
+                </StackPanel>
+              </DockPanel>
+              <Border x:Name="SecondLine" Style="{StaticResource Separator}"/>
+              <DockPanel Style="{StaticResource SettingRow}">
+                <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Swap}" VerticalAlignment="Top" Margin="0,0,14,0"/>
+                <TextBlock x:Name="ReadySwitchText" Style="{StaticResource Body}"/>
+              </DockPanel>
+            </StackPanel>
+          </theme:Glass>
+        </StackPanel>
+      </theme:Stage>
+      <!-- Two screens of different sizes with the same icons. They stay when the pages change: each one marks the page of its desktop. -->
+      <controls:DesktopThumbnail x:Name="LaptopArt" Width="160" Height="100" IsActive="True" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"/>
+      <controls:DesktopThumbnail x:Name="MonitorArt" Width="240" Height="135" IsActive="True" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"/>
+      </Grid>
+    </ScrollViewer>
+    <theme:Glass x:Name="Bar" VerticalAlignment="Bottom" MaxWidth="768" Margin="20,0,20,18" Radius="99" HeightAbove="12" Fill="{DynamicResource Desky.Glass.Floating}" Behind="{Binding ElementName=Scroller}">
+      <DockPanel Margin="22,10,10,10" LastChildFill="False">
+        <TextBlock x:Name="StepText" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+        <Button x:Name="NextButton" DockPanel.Dock="Right" MinWidth="116" IsDefault="True" Style="{StaticResource Primary}" Click="OnNext"/>
+        <Button x:Name="BackButton" DockPanel.Dock="Right" MinWidth="80" Margin="0,0,8,0" Content="Back" Click="OnBack"/>
+      </DockPanel>
+    </theme:Glass>
+  </Grid>
+</UserControl>

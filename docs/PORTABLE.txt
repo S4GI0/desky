@@ -1,0 +1,16 @@
+Desky portable
+==============
+
+1. Unzip everything to a folder of its own, for example Documents\Desky. Desky.exe needs the DLL files next to it.
+2. Start Desky.exe.
+
+Settings are stored in %LOCALAPPDATA%\Desky, not in this folder, because icon positions belong to one PC.
+
+TO UPDATE, choose Settings > Updates in Desky. A portable copy can't install updates by itself: download the new zip from the
+official release page, choose Exit from the tray icon, and replace the files in this folder. Your settings stay.
+
+TO REMOVE DESKY, first switch to the desktop you want to keep using, turn off "Start with Windows" in Settings, choose Exit
+from the tray icon and delete this folder. If you turned on the right-click
+menu in Settings, turn it off first. Windows keeps showing that desktop, and no files are deleted.
+
+Desky is free and source-available. See LICENSE. Please share the official download link instead of these files.

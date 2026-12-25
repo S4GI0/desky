@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Desky.Core/Desky.Core.csproj" />
+    <InternalsVisibleTo Include="Desky.Windows.Tests" />
+  </ItemGroup>
+</Project>

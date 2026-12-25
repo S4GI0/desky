@@ -1,0 +1,28 @@
+name: Something doesn't work
+description: Report a problem with Desky
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is public. Leave out private file names and folders. For security problems, use **Report a vulnerability** on the Security tab instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: List the steps, so that others can repeat them.
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Desky version, description: "See About. Installed or portable?" }
+    validations: { required: true }
+  - type: input
+    id: windows
+    attributes: { label: Windows version, monitors and scaling, placeholder: "Windows 11 25H2, two monitors, 100 % and 150 %" }
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes:
+      label: Diagnostic report
+      description: Settings > Advanced > Save report. It contains no names of files, folders or desktops. Read it before you paste it.
+      render: text

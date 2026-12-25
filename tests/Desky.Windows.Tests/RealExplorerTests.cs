@@ -1,0 +1,149 @@
+using Desky.Core.FileSystem;
+using Desky.Core.Layout;
+using Desky.Core.Storage;
+using Desky.Core.Switching;
+using Desky.Windows.Interop;
+using Xunit.Abstractions;
+
+namespace Desky.Windows.Tests;
+
+/// <summary>
+/// Drives the real Explorer and really changes the current user's desktop folder, then puts it back.
+/// Opt in with DESKY_SHELL_TESTS=1. Meant for disposable machines such as CI runners and virtual machines.
+/// </summary>
+public sealed class ExplorerFactAttribute : FactAttribute
+{
+    public ExplorerFactAttribute()
+    {
+        if (Environment.GetEnvironmentVariable("DESKY_SHELL_TESTS") != "1") Skip = "Changes the real desktop. Set DESKY_SHELL_TESTS=1 to run.";
+        else if (NativeMethods.GetShellWindow() == IntPtr.Zero) Skip = "Explorer isn't running in this session.";
+    }
+}
+
+public sealed class RealExplorerTests(ITestOutputHelper output) : IAsyncLifetime
+{
+    private readonly string _temp = Directory.CreateTempSubdirectory("desky-shell-").FullName;
+    private readonly KnownDesktopFolder _folder = new();
+    private ExplorerDesktopView _view = null!;
+    private SwitchEngine _engine = null!;
+    private string _originalPath = null!;
+
+    private sealed class OutputLog(ITestOutputHelper output) : IEventLog
+    {
+        public void Write(string code, string? detail = null, Exception? exception = null) => output.WriteLine($"{code} {detail} {exception}");
+    }
+
+    public Task InitializeAsync()
+    {
+        var log = new OutputLog(output);
+        var paths = new AppPaths(Path.Combine(_temp, "data"));
+        var journal = new JournalStore(paths);
+        _originalPath = _folder.GetPath();
+        _view = new ExplorerDesktopView(_folder, log);
+        _engine = new SwitchEngine(_folder, _view, new DirectoryValidator(new WindowsDirectoryProbe()),
+            new LayoutService(_view, new LayoutStore(paths.Layouts), journal, TimeProvider.System, log), journal, new SwitchLock(paths), TimeProvider.System, log);
+        return Task.CompletedTask;
+    }
+
+    public async Task DisposeAsync()
+    {
+        if (!PathRules.AreSame(_folder.GetPath(), _originalPath)) { _folder.SetPath(_originalPath); await _view.RefreshAsync(); }
+        _view.Dispose();
+        try { Directory.Delete(_temp, true); } catch (IOException) { /* Explorer may still hold the folder. */ }
+    }
+
+    private DesktopLocation NewDesktop(string name, params string[] files)
+    {
+        var path = Directory.CreateDirectory(Path.Combine(_temp, name)).FullName;
+        foreach (var file in files) File.WriteAllText(Path.Combine(path, file), "");
+        return new DesktopLocation(Guid.NewGuid(), path);
+    }
+
+    private async Task SwitchAsync(DesktopLocation from, DesktopLocation to)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var result = await _engine.SwitchAsync(from, to);
+        output.WriteLine($"{result.Status} after {watch.ElapsedMilliseconds} ms: {string.Join("; ", result.Issues.Select(i => i.Code + " " + i.Message))}");
+        Assert.Equal(SwitchStatus.Succeeded, result.Status);
+    }
+
+    [ExplorerFact]
+    public async Task Reads_the_live_desktop()
+    {
+        var snapshot = await _view.CaptureAsync(_originalPath);
+        output.WriteLine($"items={snapshot.Items.Count} spacing={snapshot.Spacing} auto={snapshot.AutoArrange} snap={snapshot.SnapToGrid} hidden={snapshot.IconsHidden}");
+        foreach (var item in snapshot.Items) output.WriteLine($"  {item.Key} {item.Position}");
+        Assert.True(snapshot.Spacing.IsValid);
+    }
+
+    [ExplorerFact]
+    public async Task Switches_and_restores_icon_positions()
+    {
+        var start = new DesktopLocation(Guid.NewGuid(), _originalPath);
+        var a = NewDesktop("a", "one.txt", "two.txt", "shared.txt");
+        var b = NewDesktop("b", "three.txt", "shared.txt");
+        await SwitchAsync(start, a);
+
+        var snapshot = await _view.CaptureAsync(a.Path);
+        Assert.False(snapshot.AutoArrange, "This test needs Auto arrange icons to be off.");
+        var names = snapshot.Items.Where(i => i.Key.Kind == ItemKind.Profile).Select(i => i.Key.Value).Order().ToArray();
+        Assert.Equal(["one.txt", "shared.txt", "two.txt"], names);
+
+        // Whole cells away from the default column, so align-to-grid doesn't matter.
+        var origin = snapshot.Items.Select(i => i.Position).MinBy(p => p.X + p.Y);
+        PixelPoint Cell(int column, int row) => new(origin.X + column * snapshot.Spacing.X, origin.Y + row * snapshot.Spacing.Y);
+        await _view.ApplyAsync([new(new(ItemKind.Profile, "one.txt"), Cell(4, 2)), new(new(ItemKind.Profile, "shared.txt"), Cell(6, 3))]);
+        await Task.Delay(500);
+        var arranged = await PositionsAsync(a);
+        Assert.NotEqual(snapshot.Items.First(i => i.Key.Value == "one.txt").Position, arranged["one.txt"]);
+
+        await SwitchAsync(a, b);
+        Assert.Equal(["shared.txt", "three.txt"], (await PositionsAsync(b)).Keys.Order());
+        await SwitchAsync(b, a);
+        Assert.Equal(arranged, await PositionsAsync(a));
+
+        // Nothing may stay hidden, and the user's own option is unchanged.
+        Assert.False((await _view.CaptureAsync(a.Path)).IconsHidden);
+        Assert.False(await HiddenAsync());
+
+        await SwitchAsync(a, start);
+        Assert.True(PathRules.AreSame(_originalPath, _folder.GetPath()));
+        Assert.Equal(3, Directory.GetFiles(a.Path).Count(f => f.EndsWith(".txt", StringComparison.Ordinal)));
+    }
+
+    [ExplorerFact]
+    public async Task Desktop_with_identical_file_names_is_recognized()
+    {
+        var start = new DesktopLocation(Guid.NewGuid(), _originalPath);
+        var a = NewDesktop("same1", "x.txt", "y.txt");
+        var b = NewDesktop("same2", "x.txt", "y.txt");
+        await SwitchAsync(start, a);
+        await SwitchAsync(a, b);
+        await SwitchAsync(b, start);
+    }
+
+    [ExplorerFact]
+    public async Task Hides_and_shows_the_icons_without_changing_the_users_option()
+    {
+        if ((await _view.CaptureAsync(_originalPath)).IconsHidden) return;
+        Assert.True(await _view.HideIconsAsync());
+        Assert.False(await _view.HideIconsAsync()); // Nothing left to hide.
+        await _view.RefreshAsync();
+        Assert.True(await HiddenAsync());
+        Assert.False((await _view.CaptureAsync(_originalPath)).IconsHidden);
+        await _view.ShowIconsAsync();
+        Assert.False(await HiddenAsync());
+    }
+
+    /// <summary>Asks by trying to hide them, and puts them back.</summary>
+    private async Task<bool> HiddenAsync()
+    {
+        using var other = new ExplorerDesktopView(_folder, NullEventLog.Instance);
+        if (!await other.HideIconsAsync()) return true;
+        await other.ShowIconsAsync();
+        return false;
+    }
+
+    private async Task<Dictionary<string, PixelPoint>> PositionsAsync(DesktopLocation desktop) =>
+        (await _view.CaptureAsync(desktop.Path)).Items.Where(i => i.Key.Kind == ItemKind.Profile).ToDictionary(i => i.Key.Value, i => i.Position);
+}
