@@ -5,7 +5,7 @@ namespace Desky.Core.Layout;
 public enum LayoutSaveResult
 {
     Saved,
-    /// <summary>Deliberately not stored because it would replace a better layout.</summary>
+    /// <summary>The view settings were stored, but not the positions, because they would replace better ones.</summary>
     KeptEarlier,
     /// <summary>The last restore failed, so the screen doesn't show the user's arrangement.</summary>
     NotTrusted,
@@ -47,11 +47,15 @@ public sealed class LayoutStore(string directory, TimeProvider? clock = null)
         var all = Load(profileId);
         var previous = all.Layouts.FirstOrDefault(l => l.Topology.Key == snapshot.Topology.Key);
         // Auto-arranged positions are Explorer's, not the user's: keep the hand-made layout for when auto-arrange is turned off again.
-        if (snapshot.AutoArrange && previous is { AutoArrange: false }) return LayoutSaveResult.KeptEarlier;
-        // Positions can't be restored while icons are hidden, so what the view holds now isn't what the user arranged.
-        if (snapshot.IconsHidden && previous is not null) return LayoutSaveResult.KeptEarlier;
-        // An empty folder may be a cloud drive that hasn't filled it yet.
-        if (folderNames.Count == 0 && previous?.Items.Any(i => i.Key.Kind == ItemKind.Profile) == true) return LayoutSaveResult.KeptEarlier;
+        if (previous is not null && ((snapshot.AutoArrange && !previous.AutoArrange)
+            // Nobody can arrange icons that aren't shown.
+            || snapshot.IconsHidden
+            // An empty folder may be a cloud drive that hasn't filled it yet.
+            || (folderNames.Count == 0 && previous.Items.Any(i => i.Key.Kind == ItemKind.Profile))))
+        {
+            Store(previous with { View = snapshot.View, CapturedAt = _clock.GetUtcNow() });
+            return LayoutSaveResult.KeptEarlier;
+        }
 
         var items = snapshot.Items.DistinctBy(i => i.Key).Select(i => new LayoutItem(i.Key, i.FileId, i.Position)).ToList();
         if (previous is not null)
@@ -63,11 +67,11 @@ public sealed class LayoutStore(string directory, TimeProvider? clock = null)
                 !keys.Contains(p.Key) && (p.FileId is null || !ids.Contains(p.FileId))));
         }
 
-        var layout = new IconLayout(snapshot.Topology, snapshot.Spacing, snapshot.AutoArrange, snapshot.SnapToGrid, _clock.GetUtcNow(), items);
-        var layouts = all.Layouts.Where(l => l.Topology.Key != snapshot.Topology.Key)
-            .Prepend(layout).OrderByDescending(l => l.CapturedAt).Take(MaxTopologies).ToList();
-        File(profileId).Save(new ProfileLayouts(ProfileLayouts.CurrentSchema, layouts));
+        Store(new IconLayout(snapshot.Topology, snapshot.Spacing, snapshot.AutoArrange, snapshot.SnapToGrid, _clock.GetUtcNow(), items, snapshot.View));
         return LayoutSaveResult.Saved;
+
+        void Store(IconLayout layout) => File(profileId).Save(new ProfileLayouts(ProfileLayouts.CurrentSchema, all.Layouts
+            .Where(l => l.Topology.Key != snapshot.Topology.Key).Prepend(layout).OrderByDescending(l => l.CapturedAt).Take(MaxTopologies).ToList()));
     }
 
     /// <summary>For previews: what this desktop looked like last.</summary>

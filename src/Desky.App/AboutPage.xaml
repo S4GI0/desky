@@ -21,7 +21,7 @@
             <Border Style="{StaticResource Separator}"/>
             <DockPanel Style="{StaticResource SettingRow}">
               <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Folder}" VerticalAlignment="Top" Margin="0,0,14,0"/>
-              <TextBlock Style="{StaticResource Body}" Text="It never moves, copies or deletes your files. Settings and icon positions stay on this PC."/>
+              <TextBlock Style="{StaticResource Body}" Text="It never moves, copies or deletes your files. Settings and saved icons stay on this PC."/>
             </DockPanel>
             <Border Style="{StaticResource Separator}"/>
             <DockPanel Style="{StaticResource SettingRow}">

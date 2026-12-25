@@ -35,6 +35,25 @@ There are four ways back: every way out of a switch shows the icons, after 8 sec
 
 **Remaining limit.** Explorer may create or show the list again while it loads the new folder. Desky checks every 60 ms and hides it again, so icons can still flash up briefly. Only code inside Explorer could rule that out.
 
+### View settings of each desktop
+
+Explorer keeps **one** set of view settings for whatever folder the desktop shows, so changing the icon size on one desktop changed it on all. Desky reads the set when it leaves a desktop and applies the saved one after the next desktop has loaded, all through the documented `IFolderView2`:
+
+| Setting | Interface |
+| --- | --- |
+| View and icon size | `GetViewModeAndIconSize`, `SetViewModeAndIconSize` |
+| Sorting, with direction | `GetSortColumns`, `SetSortColumns` |
+| Auto arrange, align to grid | `SetCurrentFolderFlags` with `FWF_AUTOARRANGE`, `FWF_SNAPTOGRID` |
+| Show desktop icons | the same with `FWF_NOICONS`. Explorer stores the choice by itself |
+
+- **Order:** turn icons on if the last desktop had them off, then size, sorting, arrange and grid, wait until nothing moves, then positions, and turn icons off last if this desktop wants that. A new size or sorting makes Explorer line up all icons, so positions must come after them. With auto arrange on, Explorer decides and Desky doesn't place anything.
+- **Two kinds of hiding** are kept apart. During a switch Desky hides the window of the icon list. The user's **Show desktop icons** is a setting and is saved per desktop. A crash undoes the first and never changes the second for good: the journal says which desktop is showing, and its settings are applied at the next start.
+- **Where:** in the layout file of the desktop, on this PC only, one per monitor arrangement. On an unknown arrangement the latest one is used. Explorer reports the icon size before scaling, so 48 is medium at any DPI.
+- **No saved settings:** a new desktop gets the Windows defaults (medium icons, by name, aligned to the grid, shown). For layouts from before 0.5.0 the size and sorting in use are kept, because all desktops shared them.
+- **While auto arrange is on or icons are off,** the settings are saved, but the earlier positions are kept.
+- **If applying fails,** the user is told, and what Explorer shows then isn't saved over the good settings.
+- Desky writes no registry values of Explorer. **Limits:** Explorer may round a size or ignore a setting that a policy fixes. Desky then goes on with what Explorer made of it and notes it in the log. Grouping isn't offered by the desktop and isn't saved. If more icons exist than fit on the screen, Explorer puts several in one place. With **Align icons to grid** on, Windows 11's Explorer doesn't allow Desky to repeat that, so such icons may end up elsewhere, and Desky says how many. After icons were moved by hand, Explorer reports no sorting at all. Desky then sets sorting by name, which changes nothing visible, so the order of the last desktop doesn't stay.
+
 ### Detecting that Explorer is ready
 
 `ReadinessEvaluator` compares the names Explorer shows with the names in the folder. The parent directory reported by shell objects isn't trusted on its own: the shell caches the desktop path per process, so Desky's own view of it may be out of date after a redirect. A name that is only in the new folder is proof enough. If old and new folder contain the same names and the reported path looks old, the result is ambiguous and accepted after 3 seconds.
@@ -51,7 +70,7 @@ This is off by default, because it closes folder windows and interrupts file cop
 
 ## Right-click menu
 
-`ShellMenu` in Core decides what the menu says, and `ShellMenuRegistration` writes it to `HKCU\Software\Classes`: under `DesktopBackground\Shell` for the desktop, and under `Directory\shell` with an `AppliesTo` condition for the one folder that is the desktop, which is what **Desktop** in the navigation pane points to. These are static verbs with an `ExtendedSubCommandsKey` for the submenu. Explorer reads them when the menu opens and starts `Desky.exe`, so Desky's code never runs inside Explorer and no administrator rights are needed.
+`ShellMenu` in Core decides what the menu says, and `ShellMenuRegistration` writes it to `HKCU\Software\Classes`: under `DesktopBackground\Shell` for the desktop, and under `Directory\shell` with an `AppliesTo` condition for the one folder that is the desktop, which is what **Desktop** in the navigation pane points to. These are static verbs. The submenu uses an empty `SubCommands` value and a `shell` subkey, because the documented subkey form of `ExtendedSubCommandsKey` stayed empty on real Windows. Explorer reads them when the menu opens and starts `Desky.exe`, so Desky's code never runs inside Explorer and no administrator rights are needed.
 
 - **Dynamic** means that Desky rewrites the entries when a switch ends or desktops are added, renamed, removed or change roles.
 - The commands say where to go (`--switch-local`, `--switch-universal`, `--switch <id>`) and not "toggle", so an outdated menu can't lead to the wrong desktop. They go through the same pipe, checks and switch engine as everything else. While a switch is running, a second one is refused.

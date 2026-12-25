@@ -19,7 +19,12 @@ internal sealed class FakeShell : IKnownDesktopFolder, IDesktopView
 
     public DisplayTopology Topology { get; set; } = Screens.Single(1920, 1080);
     public bool AutoArrange { get; set; }
-    public bool SnapToGrid { get; set; }
+    public bool SnapToGrid { get; set; } = true;
+    public int IconSize { get; set; } = 48;
+    public IReadOnlyList<SortKey> Sort { get; set; } = DesktopViewState.Default.Sort;
+    public Exception? FailView { get; set; }
+    /// <summary>What was asked of the view, in order.</summary>
+    public List<string> ViewCalls { get; } = [];
     public bool IgnoreRefresh { get; set; }
     public string? IgnoreRefreshFor { get; set; }
     public bool ShellDown { get; set; }
@@ -70,13 +75,15 @@ internal sealed class FakeShell : IKnownDesktopFolder, IDesktopView
         var arrived = ItemDelay > TimeSpan.Zero ? (int)(Clock!.GetElapsedTime(_loadStarted) / ItemDelay) : int.MaxValue;
         var items = Positions.OrderBy(p => p.Key).Take(arrived).Select(p => new DesktopItem(new ItemKey(ItemKind.Profile, p.Key), _shown, null, p.Value)).ToList();
         items.Add(new DesktopItem(new ItemKey(ItemKind.Virtual, "::{645FF040-5081-101B-9F08-00AA002F954E}"), null, null, new PixelPoint(0, 0)));
-        return new DesktopSnapshot(items, Topology, new GridSpacing(Cell, Cell), AutoArrange, SnapToGrid, IconsOff);
+        return new DesktopSnapshot(items, Topology, new GridSpacing(Cell, Cell), View);
     }
 
     public Task ApplyAsync(IReadOnlyList<IconMove> moves)
     {
         if (FailApply is not null) throw FailApply;
         Applies++;
+        ViewCalls.Add("positions");
+        if (AutoArrange) return Task.CompletedTask; // Explorer wins.
         foreach (var move in moves.Where(m => m.Key.Kind == ItemKind.Profile))
         {
             // Like align-to-grid: an occupied cell is refused.
@@ -88,6 +95,22 @@ internal sealed class FakeShell : IKnownDesktopFolder, IDesktopView
     }
 
     public Task SetSnapToGridAsync(bool enabled) { SnapToGrid = enabled; return Task.CompletedTask; }
+
+    public DesktopViewState View => new(1, IconSize, AutoArrange, SnapToGrid, IconsOff, Sort);
+
+    /// <summary>Like Explorer: every change of size or order lines the icons up again.</summary>
+    public Task ApplyViewAsync(DesktopViewState wanted)
+    {
+        if (FailView is not null) throw FailView;
+        ViewCalls.Add("view");
+        (IconSize, AutoArrange, SnapToGrid, Sort) = (wanted.IconSize, wanted.AutoArrange, wanted.SnapToGrid, wanted.Sort);
+        var i = 1;
+        foreach (var name in Positions.Keys.Order().ToList()) Positions[name] = new PixelPoint(0, i++ * Cell);
+        Look();
+        return Task.CompletedTask;
+    }
+
+    public Task SetIconsHiddenOptionAsync(bool hidden) { ViewCalls.Add(hidden ? "off" : "on"); IconsOff = hidden; Look(); return Task.CompletedTask; }
 
     public Task RefreshAsync()
     {
@@ -103,7 +126,7 @@ internal sealed class FakeShell : IKnownDesktopFolder, IDesktopView
         OnHide?.Invoke();
         if (FailHide is not null) throw FailHide;
         if (ShellDown) throw new ShellUnavailableException("down");
-        if (IconsOff || Hidden) return Task.FromResult(false);
+        if (Hidden) return Task.FromResult(false);
         Hidden = true;
         return Task.FromResult(true);
     }

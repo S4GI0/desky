@@ -18,7 +18,7 @@ Include what you did, what you expected and what happened. Attach a report from 
 - Write the journal before changing the desktop folder, and leave a working desktop after every failure.
 - Use documented Windows APIs. Don't inject code or send undocumented messages to Explorer. No shell extension that Explorer loads.
 - No telemetry, identifiers, accounts, administrator rights or paid dependencies. The only network access is the [update check](docs/UPDATES.md), and it stays opt-in.
-- Never read icon positions in the background: only at a switch, or when the user asks.
+- Never read icon positions or view settings in the background: only at a switch, or when the user asks.
 - No paths, file names or user names in the log.
 - Don't claim that something works with Explorer because a test with a fake passed.
 

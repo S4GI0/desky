@@ -4,18 +4,19 @@ This project follows [Semantic Versioning](https://semver.org).
 
 ## 0.5.0-preview.1 (unreleased)
 
-Preview. 0.4.0 has been used on a Windows 11 PC. The changes below have not been confirmed on Windows yet.
+Preview. Tried on Windows Server 2022 and 2025, not yet on Windows 10 or 11. See [what is verified](docs/TESTING.md#what-is-verified).
 
 ### New
 
 - **Right-click menu** of the desktop, and of Desktop in File Explorer: switch between the universal and the last used local desktop, or choose one. On Windows 11 it is under **Show more options**. It can be turned off in Settings
+- **Every desktop keeps its own view settings:** icon size (also custom sizes from Ctrl + mouse wheel), sorting, auto arrange, align to grid, and whether icons are shown. Until now Windows used one set for all of them. Change them in the desktop's own menus as always
 - Choose your combination during setup: universal and local, only local, or only universal
 - Any desktop can become the Universal Desktop later, or stop being it. A cloud marks the one that has the role
 
 ### Changed
 
 - Icons are hidden while a switch puts them in place, so they no longer appear in wrong positions first. Desky shows them again after errors and crashes too. If you hide desktop icons yourself, they stay hidden
-- Saving and restoring icon positions is part of every switch. The option to turn it off is gone, and an earlier choice is ignored
+- Saving and restoring icons is part of every switch. The option to turn it off, **Save icon positions** and the **Icons** page in Settings are gone. **Restore icon positions** stays in the menus, for when another program moved your icons
 - Desky waits until Explorer has settled instead of a fixed time
 - The window background is opaque. The see-through one made colors look blotchy
 

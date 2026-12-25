@@ -12,7 +12,7 @@ namespace Desky.App;
 
 public partial class SettingsPage : UserControl
 {
-    internal enum Section { General, Switching, Icons, Updates, Advanced }
+    internal enum Section { General, Switching, Updates, Advanced }
 
     private readonly App _app;
     private bool _loading = true;
@@ -45,7 +45,6 @@ public partial class SettingsPage : UserControl
     /// <summary>Results of actions started here (or meanwhile from the tray) appear here too.</summary>
     private void ShowState()
     {
-        SaveLayoutButton.IsEnabled = RestoreLayoutButton.IsEnabled = !_app.IsSwitching;
         MotionNote.Text = SystemParameters.ClientAreaAnimation ? "Replaces movement with short fades." : "Animation effects are off in Windows, so Desky doesn't move either.";
         ShowIssues(_app.LastIssues.Select(i => new IssueRow(i, Dismiss: () => _app.DismissIssue(i))).ToList());
     }
@@ -113,8 +112,6 @@ public partial class SettingsPage : UserControl
 
     private void Show(Issue issue) => _app.SetIssues([issue], notify: false);
 
-    private void OnSaveLayout(object sender, RoutedEventArgs e) => _ = _app.SaveLayoutNowAsync();
-    private void OnRestoreLayout(object sender, RoutedEventArgs e) => _ = _app.RestoreLayoutNowAsync();
 
     private void OnCreateLauncher(object sender, RoutedEventArgs e) => Show(QuickSwitchLauncher.Create(_app)
         ?? Issue.Success("launcher.created", "“Desky Quick Switch” is in your Start menu.", "Right-click it there and choose Pin to taskbar."));

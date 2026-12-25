@@ -5,7 +5,6 @@
       <theme:Segmented x:Name="Sections" Margin="0,0,0,16" AutomationProperties.Name="Settings sections">
         <ListBoxItem Content="General"/>
         <ListBoxItem Content="Switching"/>
-        <ListBoxItem Content="Icons"/>
         <ListBoxItem Content="Updates"/>
         <ListBoxItem Content="Advanced"/>
       </theme:Segmented>
@@ -78,29 +77,6 @@
               <StackPanel>
                 <TextBlock Text="Right-click menu"/>
                 <TextBlock x:Name="MenuNote" Style="{StaticResource Muted}"/>
-              </StackPanel>
-            </DockPanel>
-          </StackPanel>
-        </theme:Glass>
-        </StackPanel>
-        <StackPanel x:Name="IconsPart">
-          <theme:Glass Style="{StaticResource Group}">
-          <StackPanel>
-            <DockPanel Style="{StaticResource SettingRow}">
-              <StackPanel>
-                <TextBlock Text="Icon positions are part of every switch"/>
-                <TextBlock Style="{StaticResource Muted}" Text="Desky saves them on the desktop you leave and restores them on the next one. In between, it doesn't look at your icons. Positions stay on this PC."/>
-              </StackPanel>
-            </DockPanel>
-            <Border Style="{StaticResource Separator}"/>
-            <DockPanel Style="{StaticResource SettingRow}">
-              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                <Button x:Name="SaveLayoutButton" Content="Save" Click="OnSaveLayout" AutomationProperties.Name="Save icon positions now"/>
-                <Button x:Name="RestoreLayoutButton" Content="Restore" Margin="8,0,0,0" Click="OnRestoreLayout" AutomationProperties.Name="Restore icon positions now"/>
-              </StackPanel>
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Save or restore now"/>
-                <TextBlock Style="{StaticResource Muted}" Text="For example after you connect a monitor. Each monitor setup keeps its own positions."/>
               </StackPanel>
             </DockPanel>
           </StackPanel>

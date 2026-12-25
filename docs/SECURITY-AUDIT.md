@@ -11,7 +11,7 @@ Everything in the repository and in the packages: source code, installer, build 
 | Static | Read the code, or searched it |
 | Test | Automated test. The tests of `Desky.Core` ran on Linux, with real temporary folders and a fake Explorer |
 | Wine | The compiled x64 program ran on Wine 10 under Linux |
-| Windows | Tried on real Windows. **Nothing in this review was** |
+| Windows | Tried on Windows Server 2022 and 2025 with the real Explorer, on virtual machines of GitHub Actions. Not on Windows 10 or 11, see [Testing](TESTING.md#what-is-verified) |
 
 Assumed attackers: someone on the network or in control of the release page, someone who can write to a shared desktop folder, another Windows user on the same PC, and damaged or manipulated data files. Out of scope: programs that already run as the same user. They can change the desktop without Desky.
 
@@ -34,7 +34,8 @@ No Critical or High findings. All findings below are fixed unless they say other
 | 9 | Low | Right-click menu (new) | Explorer loads a text from a file if a label starts with `@`. A desktop named like that would have pointed Explorer to a file | Such labels get an invisible character in front. Control characters are removed, `&` is escaped | Test |
 | 10 | Low | Start from the desktop (new) | Started from the right-click menu, Desky would have kept the desktop folder as its working folder. A USB drive couldn't have been removed, and libraries might have been searched there | The working folder is set to the system folder first | Static |
 | 11 | Low | Update test server | A test build can use a local server. Nothing prevented building the official version that way by mistake | The build stops if that is tried for the official repository or on GitHub Actions | Tried |
-| 12 | Informational | `.gitignore` | Private keys in common formats weren't excluded | Added | Static |
+| 12 | Low | View settings (new) | A changed layout file could have asked Explorer for an absurd icon size or a very long list of sort columns | Only values that Explorer's own menus can produce are used, otherwise the saved view is ignored | Test |
+| 13 | Informational | `.gitignore` | Private keys in common formats weren't excluded | Added | Static |
 
 ### The right-click menu
 
@@ -45,7 +46,14 @@ It got a separate look because it is new and close to Explorer.
 - The command line is a closed set. Ids must be complete GUIDs in one format, and extra words are refused. An id that doesn't belong to a desktop does nothing. *(Test, Wine)*
 - It uses the same pipe, lock and switch engine as the rest. Of two commands at the same moment, one ran and the other was refused. *(Wine, with a simulated Explorer)*
 - The condition for the folder entry contains the path of the current desktop in quotation marks. Windows doesn't allow quotation marks in paths, and Desky writes no such entry if it finds one. *(Static)*
-- Turning it off removes every key. The uninstaller removes them too and leaves keys of other programs. *(Test and Wine)*
+- Turning it off removes every key. The uninstaller removes them too and leaves keys of other programs. *(Test, Windows)*
+- The first version of the entries passed its tests and didn't appear on real Windows at all. It was corrected, and the submenu, the check mark and the commands were then tried there. *(Windows)*
+
+### View settings of each desktop
+
+- Only the documented interface `IFolderView2`. No registry values of Explorer, no code or memory of another process. *(Static)*
+- Hiding icons for a switch and the user's **Show desktop icons** are different things and are never mixed up. Desky was ended at five moments during a switch: the icons were back in under 0.1 seconds, and after the next start the desktop, its settings and positions were right. *(Test, Windows)*
+- Stored on this PC only, without names of anything but the icons. There is no background reading. *(Static, Test)*
 
 ## Reviewed without a finding
 
@@ -69,4 +77,4 @@ It got a separate look because it is new and close to Explorer.
 4. **Whoever holds the update key can publish updates.** Keep it offline or in a protected GitHub environment with a required reviewer.
 5. **Icons may stay hidden** if Desky and its helper process are both ended during a switch, until Desky starts again. See [Recovery](RECOVERY.md).
 6. **The option to restart Explorer** closes folder windows and hides the taskbar for a moment. It is off by default.
-7. **The GitHub workflows have never run**, and no part of this review was repeated on Windows. The [manual checklist](TESTING.md#manual-checklist) lists what to try.
+7. **The release workflow has never run**, and updating was tried only on Wine. Windows 10 and 11, ARM64, several monitors and real sync folders weren't part of this review. The [manual checklist](TESTING.md#manual-checklist) lists what to try.

@@ -52,7 +52,8 @@ public sealed record RecoveryResult(RecoveryStatus Status, IReadOnlyList<Issue> 
 /// Runs a desktop switch as a journaled transaction:
 /// validate → save layout → hide icons → write journal → redirect → wait until Explorer shows the destination → restore icons and
 /// check them → show icons → clear journal. Hiding is cosmetic: if it fails, the switch goes on without it.
-/// This is the only time icon positions are read, apart from an explicit "Save icon positions".
+/// Positions come with the view settings of the desktop: icon size, sorting, auto arrange, grid and visibility.
+/// This is the only time they are read.
 /// It only changes which folder Windows uses. It never touches the files in either folder.
 /// </summary>
 public sealed class SwitchEngine(
@@ -94,7 +95,7 @@ public sealed class SwitchEngine(
             var sourceProbe = await validator.ProbeAsync(source.Path).ConfigureAwait(false);
 
             progress?.Report(SwitchPhase.SavingLayout);
-            if (await SaveLayoutCoreAsync(source, sourceProbe, userRequested: false).ConfigureAwait(false) is { } notSaved)
+            if (await SaveLayoutAsync(source, sourceProbe).ConfigureAwait(false) is { } notSaved)
             {
                 if (notSaved.Severity == IssueSeverity.Error && !options.AllowUnsavedLayout) return Fail(SwitchStatus.LayoutNotSaved, notSaved);
                 issues.Add(notSaved.Severity == IssueSeverity.Error
@@ -225,7 +226,7 @@ public sealed class SwitchEngine(
         {
             await HideIconsAsync().ConfigureAwait(false);
             await ShowAsync(active.Path, [], active.Path, options with { AllowShellRestart = false }).ConfigureAwait(false);
-            await RestoreIconsAsync(active, issues).ConfigureAwait(false);
+            await RestoreIconsAsync(active, issues, withView: false).ConfigureAwait(false);
         }
         catch (Exception e) when (IsRecoverable(e))
         {
@@ -251,17 +252,8 @@ public sealed class SwitchEngine(
         return held is null ? null : await layouts.RestoreAsync(active.Id, active.Path).ConfigureAwait(false);
     }
 
-    /// <summary>Saves what is on screen now because the user asked. Returns null on success.</summary>
-    public async Task<Issue?> SaveLayoutAsync(DesktopLocation active)
-    {
-        using var held = switchLock.TryAcquire();
-        if (held is null || journal.Load() is not null || !PathRules.AreSame(folder.GetPath(), active.Path))
-            return Issue.Warning("switch.busy", "Desky is switching desktops.", "Try again in a moment.");
-        return await SaveLayoutCoreAsync(active, await validator.ProbeAsync(active.Path).ConfigureAwait(false), userRequested: true).ConfigureAwait(false);
-    }
-
     /// <returns>Null when the positions are safely on disk, an error when they aren't, and a note when an earlier layout was deliberately kept.</returns>
-    private async Task<Issue?> SaveLayoutCoreAsync(DesktopLocation desktop, DirectoryProbeResult probe, bool userRequested)
+    private async Task<Issue?> SaveLayoutAsync(DesktopLocation desktop, DirectoryProbeResult probe)
     {
         if (!probe.IsAvailable)
             return Issue.Error("layout.capture", "The current desktop's folder isn't available, so its icon positions can't be saved.", "Connect the drive or start your sync app, then try again.");
@@ -298,13 +290,12 @@ public sealed class SwitchEngine(
 
         try
         {
-            return layouts.Save(desktop.Id, snapshot!, probe.Entries.Select(e => e.Name).ToList(), userRequested) switch
+            return layouts.Save(desktop.Id, snapshot!, probe.Entries.Select(e => e.Name).ToList()) switch
             {
-                LayoutSaveResult.Saved => null,
-                LayoutSaveResult.ViewNotReady => Issue.Error("layout.capture", "Desky couldn't read your icon positions.", "The desktop may still be loading. Try again in a moment."),
+                                LayoutSaveResult.ViewNotReady => Issue.Error("layout.capture", "Desky couldn't read your icon positions.", "The desktop may still be loading. Try again in a moment."),
                 LayoutSaveResult.NotTrusted => Issue.Info("layout.kept", "Desky kept the icon positions it saved earlier for the previous desktop.", "They couldn't be restored last time, so the current ones may not be yours."),
-                // Expected while auto arrange is on or icons are hidden: nothing is lost, so only an explicit request gets an answer.
-                _ => userRequested ? Issue.Info("layout.kept", "The icon positions saved earlier were kept.", "Desky doesn't replace them while Auto arrange icons is on, icons are hidden or the desktop is empty.") : null,
+                // Positions kept while auto arrange is on or icons are hidden are expected: nothing is lost.
+                _ => null,
             };
         }
         catch (Exception e) when (IsRecoverable(e))
@@ -459,11 +450,11 @@ public sealed class SwitchEngine(
         }
     }
 
-    private async Task<int?> RestoreIconsAsync(DesktopLocation location, List<Issue> issues)
+    private async Task<int?> RestoreIconsAsync(DesktopLocation location, List<Issue> issues, bool withView = true)
     {
         try
         {
-            var result = await layouts.RestoreAsync(location.Id, location.Path).ConfigureAwait(false);
+            var result = await layouts.RestoreAsync(location.Id, location.Path, withView).ConfigureAwait(false);
             if (Describe(result) is { } issue) issues.Add(issue);
             return result is { Status: LayoutRestoreStatus.Restored, Matched: > 0 } ? result.Matched : null;
         }

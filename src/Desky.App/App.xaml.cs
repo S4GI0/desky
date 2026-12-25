@@ -219,13 +219,6 @@ public partial class App : Application
         var count => $"{count} icons are back in place.",
     });
 
-    internal async Task SaveLayoutNowAsync()
-    {
-        Issue? problem = Issue.Warning("layout.not-saved", "Icon positions weren't saved.", "Try again in a moment.");
-        await TryAsync(async () => { problem = await Desktops.SaveLayoutAsync(); return true; });
-        SetIssues([problem ?? Issue.Success("layout.saved", "Icon positions saved.")], notify: false);
-    }
-
     internal async Task RestoreLayoutNowAsync()
     {
         LayoutRestoreResult? result = null;

@@ -31,9 +31,34 @@ public sealed class ExplorerDesktopView(IKnownDesktopFolder folder, IEventLog lo
         });
         if (view.GetSpacing(out var spacing) != 0 || spacing.X <= 0 || spacing.Y <= 0)
             if (view.GetDefaultSpacing(out spacing) != 0) spacing = default;
+        return new DesktopSnapshot(items, Displays.Read(), new GridSpacing(spacing.X, spacing.Y), ReadView(view));
+    });
+
+    private static DesktopViewState ReadView(IFolderView2 view)
+    {
         var flags = view.GetCurrentFolderFlags();
-        return new DesktopSnapshot(items, Displays.Read(), new GridSpacing(spacing.X, spacing.Y),
-            (flags & ShellConstants.FWF_AUTOARRANGE) != 0, (flags & ShellConstants.FWF_SNAPTOGRID) != 0, (flags & ShellConstants.FWF_NOICONS) != 0);
+        view.GetViewModeAndIconSize(out var mode, out var size);
+        var columns = new SORTCOLUMN[Math.Clamp(view.GetSortColumnCount(), 0, 8)];
+        if (columns.Length > 0) view.GetSortColumns(columns, columns.Length);
+        return new(mode, size, (flags & ShellConstants.FWF_AUTOARRANGE) != 0, (flags & ShellConstants.FWF_SNAPTOGRID) != 0, (flags & ShellConstants.FWF_NOICONS) != 0,
+            [.. columns.Select(c => new SortKey(c.Format, c.Id, c.Direction < 0))]);
+    }
+
+    public Task ApplyViewAsync(DesktopViewState wanted) => WithViewAsync(view =>
+    {
+        var now = ReadView(view);
+        if ((now.Mode, now.IconSize) != (wanted.Mode, wanted.IconSize)) view.SetViewModeAndIconSize(wanted.Mode, wanted.IconSize);
+        if (wanted.Sort.Count > 0 && !now.Sort.SequenceEqual(wanted.Sort))
+            view.SetSortColumns([.. wanted.Sort.Select(s => new SORTCOLUMN { Format = s.Format, Id = s.Id, Direction = s.Descending ? -1 : 1 })], wanted.Sort.Count);
+        view.SetCurrentFolderFlags(ShellConstants.FWF_AUTOARRANGE | ShellConstants.FWF_SNAPTOGRID,
+            (wanted.AutoArrange ? ShellConstants.FWF_AUTOARRANGE : 0) | (wanted.SnapToGrid ? ShellConstants.FWF_SNAPTOGRID : 0));
+        return true;
+    });
+
+    public Task SetIconsHiddenOptionAsync(bool hidden) => WithViewAsync(view =>
+    {
+        view.SetCurrentFolderFlags(ShellConstants.FWF_NOICONS, hidden ? ShellConstants.FWF_NOICONS : 0);
+        return true;
     });
 
     public Task ApplyAsync(IReadOnlyList<IconMove> moves) => WithViewAsync(view =>
@@ -81,7 +106,8 @@ public sealed class ExplorerDesktopView(IKnownDesktopFolder folder, IEventLog lo
     public Task<bool> HideIconsAsync() => _worker.RunAsync(() => Use(view =>
     {
         var list = IconList(view);
-        if (!WantsIcons(view) || list == IntPtr.Zero || !IsShown(list)) return false;
+        // If the user has turned icons off, the next desktop may still show them, and that has to stay out of sight as well.
+        if (list == IntPtr.Zero || (WantsIcons(view) && !IsShown(list))) return false;
         guard?.Start();
         _hidden = true;
         NativeMethods.ShowWindow(list, NativeMethods.SW_HIDE);

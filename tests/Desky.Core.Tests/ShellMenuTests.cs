@@ -111,7 +111,7 @@ public sealed class ShellMenuTests : IDisposable
         service.Update(s => s with { LastLocalProfileId = locals[1].Id });
         service.SetUniversal(locals[1].Id, true);
         Assert.NotEqual(locals[1].Id, (await service.FindLocalAsync())?.Id);
-        Assert.Equal(_temp.Path + "/u", shell.GetPath().Replace('\\', '/'));
+        Assert.True(PathRules.AreSame(Path.Combine(_temp.Path, "u"), shell.GetPath()));
     }
 
     [Fact]

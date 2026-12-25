@@ -14,7 +14,7 @@ public sealed class LayoutTests : IDisposable
     private static ItemKey Key(string name) => new(ItemKind.Profile, name);
     private static DesktopItem Live(string name, int x, int y, string? id = null) => new(Key(name), @"C:\d", id, new(x, y));
     private static LayoutItem Saved(string name, int x, int y, string? id = null) => new(Key(name), id, new(x, y));
-    private static DesktopSnapshot Snapshot(DisplayTopology t, GridSpacing s, params DesktopItem[] items) => new(items, t, s, false, true, false);
+    private static DesktopSnapshot Snapshot(DisplayTopology t, GridSpacing s, params DesktopItem[] items) => new(items, t, s, DesktopViewState.Default);
     private static IconLayout Layout(DisplayTopology t, params LayoutItem[] items) => new(t, Spacing, false, true, DateTimeOffset.UnixEpoch, items);
     private static readonly DisplayTopology Hd = Screens.Single(1920, 1080);
 
@@ -189,8 +189,12 @@ public sealed class LayoutTests : IDisposable
         var store = new LayoutStore(_temp.Path, _clock);
         var id = Guid.NewGuid();
         Assert.Equal(LayoutSaveResult.Saved, store.Save(id, Snapshot(Hd, Spacing, Live("a", 900, 900)), ["a"]));
-        Assert.Equal(LayoutSaveResult.KeptEarlier, store.Save(id, Snapshot(Hd, Spacing, Live("a", 0, 0)) with { AutoArrange = true }, ["a"]));
-        Assert.Equal(LayoutSaveResult.KeptEarlier, store.Save(id, Snapshot(Hd, Spacing) with { IconsHidden = true }, ["a"]));
+        Assert.Equal(LayoutSaveResult.KeptEarlier, store.Save(id, Snapshot(Hd, Spacing, Live("a", 0, 0)) with { View = DesktopViewState.Default with { AutoArrange = true, IconSize = 96 } }, ["a"]));
+        // The view setting itself is remembered, also over several saves.
+        Assert.Equal(LayoutSaveResult.KeptEarlier, store.Save(id, Snapshot(Hd, Spacing, Live("a", 0, 0)) with { View = DesktopViewState.Default with { AutoArrange = true, IconSize = 96 } }, ["a"]));
+        Assert.Equal((true, 96), (store.Find(id, Hd)!.View!.AutoArrange, store.Find(id, Hd)!.View!.IconSize));
+        Assert.Equal(LayoutSaveResult.KeptEarlier, store.Save(id, Snapshot(Hd, Spacing) with { View = DesktopViewState.Default with { IconsHidden = true } }, ["a"]));
+        Assert.True(store.Find(id, Hd)!.View!.IconsHidden);
         Assert.Equal(new PixelPoint(900, 900), store.Find(id, Hd)!.Items[0].Position);
     }
 

@@ -37,19 +37,21 @@ public sealed class ShellMenuRegistrationTests : IDisposable
             var choose = $@"{root}\{Name}.1.Choose";
             Assert.Equal("Choose Desktop", Value(choose, "MUIVerb"));
             Assert.Equal(Exe + ",0", Value(choose, "Icon"));
-            Assert.Equal("Everywhere", Value($@"{choose}\ExtendedSubCommandsKey\Shell\000", "MUIVerb"));
-            Assert.Null(Value($@"{choose}\ExtendedSubCommandsKey\Shell\000", "Icon"));
-            Assert.Equal("Work && Play", Value($@"{choose}\ExtendedSubCommandsKey\Shell\001", "MUIVerb"));
-            Assert.EndsWith("check.ico", Value($@"{choose}\ExtendedSubCommandsKey\Shell\001", "Icon"));
-            Assert.Equal($"\"{Exe}\" --switch {_work.Id}", Value($@"{choose}\ExtendedSubCommandsKey\Shell\001\command"));
+            Assert.Equal("", Value(choose, "SubCommands"));
+            Assert.Null(Value(choose, "MultiSelectModel")); // Explorer would hide the entry on the desktop background.
+            Assert.Equal("Everywhere", Value($@"{choose}\shell\000", "MUIVerb"));
+            Assert.Null(Value($@"{choose}\shell\000", "Icon"));
+            Assert.Equal("Work && Play", Value($@"{choose}\shell\001", "MUIVerb"));
+            Assert.EndsWith("check.ico", Value($@"{choose}\shell\001", "Icon"));
+            Assert.Equal($"\"{Exe}\" --switch {_work.Id}", Value($@"{choose}\shell\001\command"));
             Assert.Equal("Switch to Universal Desktop", Value($@"{root}\{Name}.2.Switch", "MUIVerb"));
             Assert.Equal($"\"{Exe}\" --switch-universal", Value($@"{root}\{Name}.2.Switch\command"));
             // Only for the folder of the desktop, not for every folder.
             Assert.Equal(root == Folder ? $"System.ItemPathDisplay:=\"{_temp}\"" : null, Value($@"{root}\{Name}.2.Switch", "AppliesTo"));
         }
         Write(ShellMenu.For(Settings(_universal, _work, _games), _universal.Id, _temp));
-        Assert.EndsWith("check.ico", Value($@"{Background}\{Name}.1.Choose\ExtendedSubCommandsKey\Shell\000", "Icon"));
-        Assert.Null(Value($@"{Background}\{Name}.1.Choose\ExtendedSubCommandsKey\Shell\001", "Icon"));
+        Assert.EndsWith("check.ico", Value($@"{Background}\{Name}.1.Choose\shell\000", "Icon"));
+        Assert.Null(Value($@"{Background}\{Name}.1.Choose\shell\001", "Icon"));
         Assert.Equal("Switch to Local Desktop", Value($@"{Background}\{Name}.2.Switch", "MUIVerb"));
 
         // Two local desktops become one: the submenu goes.

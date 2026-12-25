@@ -88,10 +88,10 @@ public partial class SwitchStage : UserControl
         Status.Text = phase switch
         {
             SwitchPhase.Validating => "Checking the folder…",
-            SwitchPhase.SavingLayout => "Saving icon positions…",
+            SwitchPhase.SavingLayout => "Saving icons and view…",
             SwitchPhase.Redirecting => "Pointing Windows to the folder…",
             SwitchPhase.WaitingForDesktop => "Waiting for the new desktop…",
-            SwitchPhase.RestoringIcons => "Restoring icon positions…",
+            SwitchPhase.RestoringIcons => "Restoring icons and view…",
             SwitchPhase.RollingBack => "Going back to the previous desktop…",
             _ => Status.Text,
         };

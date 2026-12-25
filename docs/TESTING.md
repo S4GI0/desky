@@ -12,41 +12,37 @@ $env:DESKY_SHELL_TESTS = 1
 dotnet test tests/Desky.Windows.Tests --filter "FullyQualifiedName~RealExplorerTests" --logger "console;verbosity=detailed"
 ```
 
-They need Explorer to be running and **Auto arrange icons** to be off. GitHub Actions runs them too, and shows them as skipped if the runner has no desktop session.
+They need Explorer to be running and **Auto arrange icons** to be off. GitHub Actions runs them with every change.
 
 ## What is verified
 
-State of version 0.5.0-preview.1. **Windows:** the maintainer used 0.4.0 on one Windows 11 PC and reported that switching and restoring icons worked, with overlapping window buttons, icons that jumped for about a second, and a blotchy see-through background. That was normal use, not the checklist below. Nothing from 0.5.0 has been confirmed there, so the last column says "0.4.0" at most. "Wine" means the published x64 program was run on Wine 10 under Linux. Wine has no Explorer desktop with icons and doesn't provide `SHSetKnownFolderPath`, so **it says nothing about switching or icon positions on Windows**.
+State of version 0.5.0-preview.1. Three different things are kept apart:
 
-| Area | Compiled | Automated tests | Tried on Wine | Tested on Windows |
+- **Windows Server** means that Desky ran on real Windows with the real Explorer: Windows Server 2022 (build 20348, desktop and menus of Windows 10) and Windows Server 2025 (build 26100, those of Windows 11 24H2), on the virtual machines of GitHub Actions. One monitor, 1024 × 768 at 100 %, plain local folders, a fresh account. **Windows 10 and 11 themselves, high scaling, several monitors and real sync folders are not covered.**
+- **Windows 11 PC** is what one person reported from normal use of 0.4.0: switching and restoring worked, but sometimes Desky went back because "Explorer didn't show the new desktop in time". 0.5.0 waits in a better way, which is tested with a fake Explorer. The cause on that PC isn't confirmed.
+- **Wine** means Wine 10 under Linux. It has no Explorer desktop with icons and doesn't provide `SHSetKnownFolderPath`, so **it says nothing about switching or icons on Windows**.
+
+| Area | Automated tests | Wine | Windows Server | Still open |
 | --- | --- | --- | --- | --- |
-| Switching transaction, rollback, crash recovery, locking | Yes | Yes, with a fake Explorer | Refused redirect, rollback, and recovery from a leftover journal | 0.4.0: switching |
-| Changing the desktop folder in Windows | Yes | Test exists, not yet run | Not possible | 0.4.0 |
-| Reading and placing real desktop icons | Yes | Test exists, not yet run | Only the connection to an empty view | 0.4.0 |
-| Hiding the icons during a switch, and showing them after errors and crashes | Yes | Order, failures and recovery, with a fake Explorer | Only that the helper process starts, repairs the marker and ends | **No** |
-| Right-click menu: what it says and where it leads, last local desktop, fallback | Yes | Yes | Registry entries and their commands, in a build with a simulated Explorer | **No** |
-| Right-click menu: shown by Explorer, submenu, check mark, folder condition | Yes | Test asks the real shell (`ShellMenuRegistrationTests`), not yet run | Not possible. Wine doesn't support such entries | **No** |
-| Window buttons: normal, maximized, restored, at 100, 125, 150 and 200 % | Yes | No | Yes, each one lights up and works by itself | **No** |
-| Layout planning and storage | Yes | Yes | Storage only | **No** |
-| Profiles, settings, validation, logs, report | Yes | Yes | Yes | **No** |
-| File ids, write check, displays | Yes | Yes (`WindowsApiTests`) | Those tests pass | **No** |
-| Setup with each combination, main window, dialogs, light and dark mode, smallest window size | Yes | No | Yes | **No** |
-| Glass inside the window (blur, bent edge, light), animations, Reduce motion | Yes | No | Yes, drawn by software | **No** |
-| Contrast theme | Yes | No | Forced in a test build, because Wine has no such setting | **No** |
-| Smoothness, graphics memory and power use | – | – | Says nothing about real graphics hardware | **No** |
-| Single instance and command line | Yes | Yes | Yes | **No** |
-| Finding sync folders | Yes | Parsers | Google Drive (a drive labeled like it), Dropbox and Nextcloud, with sample folders | **No** |
-| Tray icon and tray menu | Yes | No | Yes, in Wine's own taskbar | **No** |
-| Global shortcuts | Yes | Registering, conflicts and pausing (`WindowsApiTests`) | Those tests pass; pressing one is not tested | **No** |
-| Jump lists, taskbar pinning | Yes | No | No, missing in Wine | **No** |
-| Explorer restart, display changes, late drives | Yes | Decision logic only | No | **No** |
-| Assigning folders during setup, including one that is taken already; moving the universal role | Yes | Yes | Yes | **No** |
-| Asking before a switch when icon positions can't be saved | Yes | Yes | Yes. Wine never offers icon positions, so it always asks | **No** |
-| Update: signature, versions, download, wrong or damaged files | Yes | Yes | Yes, see below | **No** |
-| Update: installing, going back after a failure, continuing after an interruption | Yes | No | Yes, see below | **No** |
-| Installer: install, update while running, uninstall while running | Yes, with Inno Setup 6.4.3 | No | Yes, with a copy of the script that names the install folder directly, because Wine doesn't know `{autopf}` for one user | **No** |
-| GitHub workflows | Never run | No | No | **No** |
-| ARM64 build | Yes | No | No | **No** |
+| Switching, changing the desktop folder | Yes, fake and real Explorer | Refused redirect, rollback | **Yes** | Cloud and network folders, Windows 10 and 11 |
+| Icon positions | Yes, fake and real Explorer | Storage only | **Yes**, all in place, also after dragging with the mouse and with 80 icons. With 200 icons on a screen for about 90, Server 2025 stacks them itself and most didn't return to their stack | Several monitors, scaling, changed resolution |
+| View settings of each desktop: icon size, custom size with Ctrl + wheel, sorting, auto arrange, grid, shown or hidden | Yes, fake and real Explorer | No | **Yes**, three desktops with different settings | Windows 10 and 11 |
+| No jumping icons | Order of steps | No | **Yes**, a picture about every 25 ms: old desktop, empty, new desktop. On Server 2025, one picture showed blank icon images in the right places | Slow PCs, many icons, cloud icons |
+| Desky ends during a switch | Yes | Helper process | **Yes**, at five different moments: icons back in under 0.1 seconds, and the next start put the desktop in order | Both processes ended, power loss, restart of Explorer |
+| Right-click menu of the desktop: entries, submenu, check mark, last local desktop, no window opens, Desky not running | Yes, fake and real shell | Commands only | **Yes** | Windows 10 and 11 |
+| Right-click menu of **Desktop** in the navigation pane | Yes, real shell | Not possible | **Yes** for the pinned one, also with spaces, `&`, `'` and `Ü` in the folder's path, and not on **Downloads** | Other places of that entry |
+| Window: buttons, even background | No | Yes, 100 to 200 % | Seen at 100 %, not clicked through | Scaling, contrast theme |
+| Glass, animations, Reduce motion, smoothness | No | Yes, drawn by software | No | **Everything** |
+| Setup, dialogs, light and dark mode | No | Yes | No | **Everything** |
+| Settings, validation, logs, report, single instance, command line | Yes | Yes | Used by the runs above | – |
+| Displays, file ids, shortcuts | Yes (`WindowsApiTests`) | Those tests pass | **Those tests pass** | Pressing a shortcut |
+| Finding sync folders | Parsers | With sample folders | No | **Real sync apps** |
+| Tray menu, jump lists, taskbar pinning | No | Tray menu | No | **Everything** |
+| Explorer restart, display changes, late drives | Decisions only | No | No | **Everything** |
+| Asking when icons can't be saved | Yes | Yes | No | – |
+| Updates | Yes | Yes, see below | No | **Everything** |
+| Installer: install, menu entries, uninstall | No | Yes | **Yes**, x64: entries appear, and after uninstalling they are gone, other programs' entries and all files are still there | Installing over a running version |
+| ARM64 | Builds | No | No | **Everything** |
 
 ### The update workflow on Wine
 
@@ -107,6 +103,14 @@ Use a test account or virtual machine first. Note your Windows version, monitors
 - [ ] Change resolution and scaling, unplug and replug a second monitor. No icon is unreachable, and **Restore icon positions** brings back the layout of the old arrangement.
 - [ ] Use a second monitor to the left of or above the primary one, with different scaling.
 - [ ] Restart Explorer in Task Manager. The tray icon returns. Desky doesn't move icons by itself. **Restore icon positions** in the tray menu brings back the last saved ones.
+
+### View settings
+
+- [ ] Give each desktop its own icon size (one of them with Ctrl + mouse wheel), sorting, **Auto arrange**, **Align icons to grid** and **Show desktop icons** in the desktop's own menus. Switch between them several times: each one looks as you left it.
+- [ ] Turn on **Auto arrange** on one desktop. The manual positions of the others don't change.
+- [ ] Add a desktop. It starts with medium icons sorted by name, and the others keep their settings.
+- [ ] Try it with 125 and 150 % scaling, and after changing the scaling.
+- [ ] Use the same Universal Desktop on two PCs with different settings. They don't affect each other.
 
 ### Right-click menu
 

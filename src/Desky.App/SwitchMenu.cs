@@ -31,7 +31,6 @@ internal static class SwitchMenu
         if (!full) return menu;
 
         if (menu.Items.Count > 0) menu.Items.Add(new Separator());
-        menu.Items.Add(Item("Save icon positions", () => _ = app.SaveLayoutNowAsync()));
         menu.Items.Add(Item("Restore icon positions", () => _ = app.RestoreLayoutNowAsync()));
         menu.Items.Add(new Separator());
         menu.Items.Add(Item("Open Desky", app.ShowMainWindow));

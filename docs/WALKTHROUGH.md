@@ -1,6 +1,6 @@
 # Visual walkthrough
 
-These are screenshots and recordings of the compiled x64 program, version 0.5.0-preview.1, at 200 % scaling. **They were taken on Wine 10 under Linux, not on Windows.** The blur behind floating bars and dialogs is Desky's own and is real here. Text uses a font of that system instead of Segoe UI, and menus have hard black corners there.
+The first section was taken on real Windows. Everything after it shows the compiled x64 program, version 0.5.0-preview.1, at 200 % scaling **on Wine 10 under Linux, not on Windows.** The blur behind floating bars and dialogs is Desky's own and is real here. Text uses a font of that system instead of Segoe UI, and menus have hard black corners there.
 
 Nothing was edited, except that the recording with simulated Windows carries a line that says so. Each picture has one of these labels:
 
@@ -10,9 +10,30 @@ Nothing was edited, except that the recording with simulated Windows carries a l
 - **Test server:** real downloads, checks and installation, but from a local server and with a test key instead of GitHub. "0.5.0-preview.2" exists only there.
 - **Simulated Windows:** a test build in which a stand-in answers instead of Windows' Explorer. Interface and switching logic are the real ones. The stand-in takes its time on purpose, so the steps can be seen.
 
-Wine can't change the desktop folder the way Windows does and shows neither desktop icons nor Desky's right-click menu. So **no picture here shows that switching, restoring icons or that menu works on Windows.** That is what the [manual checklist](TESTING.md#manual-checklist) is for. "Google Drive" here is a prepared drive with that label. No sync app was running.
+Wine can't change the desktop folder the way Windows does and shows neither desktop icons nor Desky's right-click menu. So **no picture below the first section shows that switching, restoring icons or that menu works on Windows.** "Google Drive" here is a prepared drive with that label. No sync app was running.
 
 All screenshots except the contrast theme also exist in dark mode: add `-dark` to the file name.
+
+## On real Windows
+
+Windows Server 2025 (build 26100) with its own Explorer, on a virtual machine of GitHub Actions, at 100 % scaling. A script pressed the mouse buttons and keys. The folders are plain local ones, with no sync app. The other menu entries belong to programs that are installed there. What was and wasn't checked is listed in [Testing](TESTING.md#what-is-verified).
+
+| | |
+| --- | --- |
+| **Switching to a desktop with larger icons and back.** About 40 pictures per second, original timing. In one picture the icon images are still blank, because Explorer loads them after showing the icons | ![Switching](recordings/0-switching-windows-server.gif) |
+| **The window** | ![Window](screenshots/windows-server/1-window.jpg) |
+
+| Local desktop in use | Universal desktop in use |
+| --- | --- |
+| ![Right-click menu with Local Desktop checked](screenshots/windows-server/2-menu-local.jpg) | ![Right-click menu with Universal Desktop checked](screenshots/windows-server/3-menu-universal.jpg) |
+
+| **Desktop** in File Explorer | |
+| --- | --- |
+| ![Menu of Desktop in the navigation pane](screenshots/windows-server/4-menu-file-explorer.jpg) | |
+
+| Two icons moved with the mouse | Icons enlarged with Ctrl + mouse wheel |
+| --- | --- |
+| ![Local desktop](screenshots/windows-server/5-local-icons.jpg) | ![Universal desktop](screenshots/windows-server/6-universal-icons.jpg) |
 
 ## Recordings
 
@@ -21,7 +42,7 @@ All screenshots except the contrast theme also exist in dark mode: add `-dark` t
 | **Setup.** Real | ![Setup](recordings/1-setup.gif) |
 | **Pages and settings.** Real | ![Pages and settings](recordings/2-navigation.gif) |
 | **Adding and editing a desktop.** Real | ![Adding and editing](recordings/3-add-and-edit.gif) |
-| **Switching: it works, it goes back, icon positions can't be saved.** Simulated Windows | ![Switching](recordings/4-switching-simulated.gif) |
+| **Switching: it works, it goes back, icons can't be saved.** Simulated Windows | ![Switching](recordings/4-switching-simulated.gif) |
 | **Toggles, buttons and light under the pointer.** Real | ![Controls](recordings/5-controls.gif) |
 | **Dialogs.** Real | ![Dialogs](recordings/6-dialogs.gif) |
 | **Checking, downloading, a rejected download, updating.** Test server | ![Updates](recordings/7-update.gif) |
@@ -71,7 +92,7 @@ All screenshots except the contrast theme also exist in dark mode: add `-dark` t
 | | |
 | --- | --- |
 | ![General](screenshots/30-settings-general.png) | ![Switching](screenshots/31-settings-switching.png) |
-| ![Icons](screenshots/32-settings-icons.png) | ![Advanced](screenshots/34-settings-advanced.png) |
+| ![Advanced](screenshots/34-settings-advanced.png) | |
 | ![Updates, in a build without an update source](screenshots/33-settings-updates.png) | ![Contrast theme, forced in a test build](screenshots/35-contrast-theme.png) |
 
 **Real**, except the contrast theme. Wine has no such setting, so it was forced in a test build with simulated Windows.

@@ -58,7 +58,17 @@ internal interface IFolderView2
     void _SetGroupBy(); void _GetGroupBy(); void _SetViewProperty(); void _GetViewProperty(); void _SetTileViewProperties(); void _SetExtendedTileViewProperties(); void _SetText();
     void SetCurrentFolderFlags(uint mask, uint flags);
     uint GetCurrentFolderFlags();
+    int GetSortColumnCount();
+    void SetSortColumns([In, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 1)] SORTCOLUMN[] columns, int count);
+    void GetSortColumns([Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 1)] SORTCOLUMN[] columns, int count);
+    void _GetItem(); void _GetVisibleItem(); void _GetSelectedItem(); void _GetSelection(); void _GetSelectionState(); void _InvokeVerbOnSelection();
+    void SetViewModeAndIconSize(int mode, int size);
+    void GetViewModeAndIconSize(out int mode, out int size);
 }
+
+/// <summary>A property key and a direction: 1 ascending, -1 descending.</summary>
+[StructLayout(LayoutKind.Sequential, Pack = 4)]
+internal struct SORTCOLUMN { public Guid Format; public uint Id; public int Direction; }
 
 internal static class ShellConstants
 {

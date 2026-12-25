@@ -112,6 +112,52 @@ public sealed class RealExplorerTests(ITestOutputHelper output) : IAsyncLifetime
     }
 
     [ExplorerFact]
+    public async Task Every_desktop_keeps_its_own_view()
+    {
+        var start = new DesktopLocation(Guid.NewGuid(), _originalPath);
+        var initial = (await _view.CaptureAsync(_originalPath)).View;
+        var a = NewDesktop("va", "one.txt", "two.txt", "three.txt");
+        var b = NewDesktop("vb", "four.txt", "five.txt");
+        var c = NewDesktop("vc", "six.txt");
+        var bySize = new SortKey(new("B725F130-47EF-101A-A5F1-02608C9EEBAC"), 12, true);
+
+        // As the user would in the View and Sort menus: a custom size, free placement and one icon dragged away.
+        await SwitchAsync(start, a);
+        Assert.Equal(DesktopViewState.Default, await ViewAsync(a));
+        await _view.ApplyViewAsync(DesktopViewState.Default with { IconSize = 57, SnapToGrid = false });
+        await Task.Delay(500);
+        await _view.ApplyAsync([new(new(ItemKind.Profile, "one.txt"), new(433, 317))]);
+        await Task.Delay(500);
+        var (viewA, placesA) = (await ViewAsync(a), await PositionsAsync(a));
+        Assert.Equal((57, false), (viewA.IconSize, viewA.SnapToGrid));
+        Assert.Equal(new PixelPoint(433, 317), placesA["one.txt"]);
+
+        await SwitchAsync(a, b);
+        Assert.Equal(DesktopViewState.Default, await ViewAsync(b));
+        await _view.ApplyViewAsync(DesktopViewState.Default with { IconSize = 96, AutoArrange = true, Sort = [bySize] });
+        await Task.Delay(500);
+        var viewB = await ViewAsync(b);
+        Assert.Equal((96, true), (viewB.IconSize, viewB.AutoArrange));
+
+        await SwitchAsync(b, c);
+        await _view.SetIconsHiddenOptionAsync(true);
+        await Task.Delay(500);
+        var viewC = await ViewAsync(c);
+        Assert.True(viewC.IconsHidden);
+
+        foreach (var (from, to, view) in new[] { (c, a, viewA), (a, b, viewB), (b, c, viewC), (c, b, viewB), (b, a, viewA) })
+        {
+            await SwitchAsync(from, to);
+            Assert.Equal(view, await ViewAsync(to));
+            if (to == a) Assert.Equal(placesA, await PositionsAsync(a));
+        }
+        await SwitchAsync(a, start);
+        Assert.Equal(initial, await ViewAsync(start));
+    }
+
+    private async Task<DesktopViewState> ViewAsync(DesktopLocation desktop) => (await _view.CaptureAsync(desktop.Path)).View;
+
+    [ExplorerFact]
     public async Task Desktop_with_identical_file_names_is_recognized()
     {
         var start = new DesktopLocation(Guid.NewGuid(), _originalPath);

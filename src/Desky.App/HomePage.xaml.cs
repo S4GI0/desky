@@ -201,7 +201,6 @@ public partial class HomePage : UserControl
         Add("Open folder", () => OpenFolder(profile.Path));
         if (row.IsActive)
         {
-            Add("Save icon positions", () => _ = _app.SaveLayoutNowAsync(), idle);
             Add("Restore icon positions", () => _ = _app.RestoreLayoutNowAsync(), idle);
         }
         menu.Items.Add(new Separator());

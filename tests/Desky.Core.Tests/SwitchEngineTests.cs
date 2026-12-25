@@ -38,6 +38,8 @@ public sealed class SwitchEngineTests : IDisposable
     private string[] AllFiles() => Directory.GetFiles(_temp.Path, "*.txt", SearchOption.AllDirectories)
         .Select(f => f + "=" + File.ReadAllText(f)).Order().ToArray();
 
+    private async Task SaveAsync(DesktopLocation desktop) => _layouts.Save(desktop.Id, await _shell.CaptureAsync(desktop.Path), Directory.GetFileSystemEntries(desktop.Path).Select(f => Path.GetFileName(f)).ToList());
+
     public void Dispose() => _temp.Dispose();
 
     [Fact]
@@ -130,7 +132,7 @@ public sealed class SwitchEngineTests : IDisposable
     [Fact]
     public async Task Leaving_an_unavailable_desktop_needs_consent_and_keeps_its_earlier_layout()
     {
-        Assert.Null(await _engine.SaveLayoutAsync(_local));
+        await SaveAsync(_local);
         Directory.Move(_local.Path, _local.Path + "-offline");
         Assert.Equal(SwitchStatus.LayoutNotSaved, (await _engine.SwitchAsync(_local, _universal)).Status);
         Assert.Equal(SwitchStatus.Succeeded, (await _engine.SwitchAsync(_local, _universal, new SwitchOptions { AllowUnsavedLayout = true })).Status);
@@ -173,15 +175,130 @@ public sealed class SwitchEngineTests : IDisposable
     }
 
     [Fact]
-    public async Task Icons_the_user_has_turned_off_stay_off()
+    public async Task Every_desktop_keeps_its_own_view()
     {
-        _shell.IconsOff = true;
-        var shown = false;
-        _shell.OnShow = () => shown = true;
-        Assert.Equal(SwitchStatus.Succeeded, (await _engine.SwitchAsync(_local, _universal)).Status);
-        Assert.False(shown);
+        var byDate = new SortKey(new("B725F130-47EF-101A-A5F1-02608C9EEBAC"), 14, true);
+        var local = _shell.View with { IconSize = 57, SnapToGrid = false };
+        (_shell.IconSize, _shell.SnapToGrid) = (57, false);
+        _shell.Positions["a.txt"] = new(733, 311);
+        await _engine.SwitchAsync(_local, _universal);
+        Assert.Equal(DesktopViewState.Default, _shell.View); // Never used: like a new desktop, not like the other one.
+
+        var universal = _shell.View with { IconSize = 96, AutoArrange = true, Sort = [byDate] };
+        (_shell.IconSize, _shell.AutoArrange, _shell.Sort) = (96, true, [byDate]);
+        for (var i = 0; i < 2; i++)
+        {
+            var back = await _engine.SwitchAsync(_universal, _local);
+            Assert.Empty(back.Issues);
+            Assert.Equal(local, _shell.View);
+            Assert.Equal(new PixelPoint(733, 311), _shell.Positions["a.txt"]);
+            Assert.Empty((await _engine.SwitchAsync(_local, _universal)).Issues);
+            Assert.Equal(universal, _shell.View);
+        }
+    }
+
+    [Fact]
+    public async Task Desktop_arranged_by_hand_does_not_take_over_the_order_of_the_last_one()
+    {
+        _shell.Sort = []; // What Explorer reports after an icon was dragged.
+        _shell.Positions["a.txt"] = new(733, 311);
+        await _engine.SwitchAsync(_local, _universal);
+        _shell.Sort = [new(new("B725F130-47EF-101A-A5F1-02608C9EEBAC"), 14, true)];
+        await _engine.SwitchAsync(_universal, _local);
+        Assert.Equal(DesktopViewState.Default.Sort, _shell.Sort);
+        Assert.Equal(new PixelPoint(733, 311), _shell.Positions["a.txt"]);
+    }
+
+    [Fact]
+    public async Task Positions_are_restored_after_the_view_that_would_move_them()
+    {
+        _shell.Positions["a.txt"] = new(900, 500);
+        await _engine.SwitchAsync(_local, _universal);
+        _shell.IconSize = 96;
+        _shell.ViewCalls.Clear();
+        await _engine.SwitchAsync(_universal, _local);
+        Assert.Equal(["view", "positions"], _shell.ViewCalls);
+    }
+
+    [Fact]
+    public async Task Showing_icons_is_a_choice_of_each_desktop_and_hidden_ones_keep_their_places()
+    {
+        _shell.Positions["a.txt"] = new(900, 500);
+        await _engine.SwitchAsync(_local, _universal);
+        await _engine.SwitchAsync(_universal, _local);
+        _shell.IconsOff = true; // By the user, on the local desktop only.
+        await _engine.SwitchAsync(_local, _universal);
+        Assert.False(_shell.IconsOff);
+        Assert.False(_shell.Hidden);
+
+        _shell.Seen.Clear();
+        await _engine.SwitchAsync(_universal, _local);
         Assert.True(_shell.IconsOff);
+        Assert.Empty(_shell.Seen); // They were turned on to be placed, but nobody saw it.
+        Assert.False(_shell.Hidden);
         Assert.False(_journal.IconsHiddenPending);
+        Assert.Equal(new PixelPoint(900, 500), _shell.Positions["a.txt"]);
+    }
+
+    [Fact]
+    public async Task A_failed_switch_leaves_the_view_of_the_source()
+    {
+        await _engine.SwitchAsync(_local, _universal);
+        _shell.IconSize = 96;
+        await _engine.SwitchAsync(_universal, _local);
+        (_shell.IconSize, _shell.IconsOff) = (32, true);
+        _shell.IgnoreRefreshFor = _universal.Path;
+        Assert.Equal(SwitchStatus.RolledBack, (await _engine.SwitchAsync(_local, _universal)).Status);
+        Assert.Equal((32, true), (_shell.IconSize, _shell.IconsOff));
+        Assert.Equal(96, _layouts.Latest(_universal.Id)!.View!.IconSize);
+    }
+
+    [Fact]
+    public async Task A_view_that_could_not_be_restored_is_not_saved_over_the_good_one()
+    {
+        _shell.IconSize = 96;
+        await _engine.SwitchAsync(_local, _universal);
+        _shell.IconsOff = true;
+        await _engine.SwitchAsync(_universal, _local);
+        await _engine.SwitchAsync(_local, _universal);
+        _shell.FailView = new ShellUnavailableException("no");
+        Assert.Contains((await _engine.SwitchAsync(_universal, _local)).Issues, i => i.Code == "layout.restore");
+        Assert.False(_shell.Hidden);
+        Assert.False(_shell.IconsOff); // The visibility of the local desktop was still put right.
+        _shell.FailView = null;
+        await _engine.SwitchAsync(_local, _universal);
+        Assert.Equal(96, _layouts.Latest(_local.Id)!.View!.IconSize);
+    }
+
+    [Fact]
+    public async Task Recovery_restores_the_view_of_the_desktop_that_is_showing()
+    {
+        await _engine.SwitchAsync(_local, _universal);
+        (_shell.IconSize, _shell.IconsOff) = (96, true);
+        await _engine.SwitchAsync(_universal, _local);
+        // Desky ended after the redirect, with the icons hidden for the switch and the view of the other desktop.
+        _shell.SetPath(_universal.Path);
+        await _shell.RefreshAsync();
+        WriteJournal(_local, _universal);
+        _journal.IconsHiddenPending = _shell.Hidden = true;
+        Assert.Equal(RecoveryStatus.Completed, (await Recover()).Status);
+        Assert.Equal((96, true, false), (_shell.IconSize, _shell.IconsOff, _shell.Hidden));
+    }
+
+    [Theory]
+    [InlineData("""{"mode":1,"iconSize":100000,"autoArrange":true,"snapToGrid":false,"iconsHidden":true,"sort":[]}""")]
+    [InlineData("""{"mode":1,"iconSize":48,"autoArrange":true,"snapToGrid":false,"iconsHidden":true}""")]
+    [InlineData("null")] // From before 0.5.0.
+    public async Task Without_a_usable_saved_view_the_shared_settings_stay(string view)
+    {
+        await _engine.SwitchAsync(_local, _universal);
+        var file = Path.Combine(_paths.Layouts, $"{_local.Id:N}.json");
+        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!;
+        json["layouts"]![0]!["view"] = System.Text.Json.Nodes.JsonNode.Parse(view);
+        File.WriteAllText(file, json.ToJsonString());
+        _shell.IconSize = 64;
+        Assert.Equal(SwitchStatus.Succeeded, (await _engine.SwitchAsync(_universal, _local)).Status);
+        Assert.Equal((64, false, true, false), (_shell.IconSize, _shell.AutoArrange, _shell.SnapToGrid, _shell.IconsOff));
     }
 
     [Theory]
@@ -414,7 +531,7 @@ public sealed class SwitchEngineTests : IDisposable
     {
         await _engine.SwitchAsync(_local, _universal);
         _shell.Positions["u1.txt"] = new(800, 800);
-        Assert.Null(await _engine.SaveLayoutAsync(_universal));
+        await SaveAsync(_universal);
         _shell.Positions["u1.txt"] = new(0, 100);
         WriteJournal(_local, _universal);
         Assert.Equal(RecoveryStatus.Completed, (await Recover()).Status);
@@ -465,13 +582,11 @@ public sealed class SwitchEngineTests : IDisposable
     }
 
     [Fact]
-    public async Task Auto_arrange_is_respected()
+    public async Task Restoring_positions_by_hand_respects_the_present_view()
     {
-        await _engine.SwitchAsync(_local, _universal);
-        _shell.AutoArrange = true;
-        var result = await _engine.SwitchAsync(_universal, _local);
-        Assert.Contains(result.Issues, i => i.Code == "layout.autoarrange");
-        Assert.Equal(0, _shell.Applies);
-        Assert.True(_shell.AutoArrange);
+        await SaveAsync(_local);
+        (_shell.AutoArrange, _shell.IconSize) = (true, 96);
+        Assert.Equal(LayoutRestoreStatus.AutoArrangeOn, (await _engine.RestoreLayoutAsync(_local))!.Status);
+        Assert.Equal((true, 96, 0), (_shell.AutoArrange, _shell.IconSize, _shell.Applies));
     }
 }

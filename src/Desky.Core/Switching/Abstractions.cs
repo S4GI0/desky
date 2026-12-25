@@ -23,6 +23,10 @@ public interface IDesktopView
     Task<DesktopSnapshot> CaptureAsync(string root, bool withFileIds = true);
     Task ApplyAsync(IReadOnlyList<IconMove> moves);
     Task SetSnapToGridAsync(bool enabled);
+    /// <summary>Size, sorting, auto arrange and align to grid, in an order in which none undoes another. Leaves IconsHidden alone. Explorer may move icons, so positions come afterwards.</summary>
+    Task ApplyViewAsync(DesktopViewState wanted);
+    /// <summary>Changes the user's own "Show desktop icons" option. Icons taken out of sight by <see cref="HideIconsAsync"/> stay out of sight.</summary>
+    Task SetIconsHiddenOptionAsync(bool hidden);
     /// <summary>Asks Explorer to re-read the desktop, without restarting it.</summary>
     Task RefreshAsync();
     Task RestartShellAsync();
@@ -30,7 +34,7 @@ public interface IDesktopView
     /// Takes the icons out of sight, and nothing else: not the wallpaper, the taskbar or the user's "Show desktop icons" option.
     /// They stay out of sight, also when Explorer reloads the desktop, until <see cref="ShowIconsAsync"/>.
     /// </summary>
-    /// <returns>False if there was nothing to hide, for example because the user has turned desktop icons off.</returns>
+    /// <returns>False if there was nothing to hide.</returns>
     Task<bool> HideIconsAsync();
     /// <summary>Brings the icons back, unless the user has turned them off. Harmless if they are visible.</summary>
     Task ShowIconsAsync();

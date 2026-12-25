@@ -59,7 +59,9 @@ public sealed class ShellMenuRegistration(string executable, IEventLog log, stri
         else
         {
             using var choose = Verb(shell, ChooseKey, ShellMenu.ChooseLabel, Icon, condition);
-            using var items = choose.CreateSubKey(@"ExtendedSubCommandsKey\Shell");
+            // Tried on Windows Server 2022 and 2025: this form of a submenu works, a subkey named ExtendedSubCommandsKey stays empty.
+            choose.SetValue("SubCommands", "");
+            using var items = choose.CreateSubKey("shell");
             for (var i = 0; i < menu.Choose.Count; i++)
             {
                 var item = menu.Choose[i];
@@ -76,7 +78,7 @@ public sealed class ShellMenuRegistration(string executable, IEventLog log, stri
     {
         var verb = parent.CreateSubKey(key);
         verb.SetValue("MUIVerb", label);
-        verb.SetValue("MultiSelectModel", "Single");
+        // No MultiSelectModel: with "Single", Explorer drops the entry from the desktop background, where nothing is selected.
         if (icon is null) verb.DeleteValue("Icon", throwOnMissingValue: false); else verb.SetValue("Icon", icon);
         if (condition is not null) verb.SetValue("AppliesTo", condition);
         return verb;

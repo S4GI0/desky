@@ -6,7 +6,7 @@ Desky changes one Windows setting: the location of your desktop folder. Your fil
 
 - To go back to another desktop, switch to it. If the folder you want isn't in the list, choose **Add desktop** and select it.
 - If Desky or Windows stopped during a switch, start Desky again. It finishes or undoes the switch by itself.
-- If icons are scattered, choose **Restore icon positions** in the tray menu, or **Settings > Icons > Restore**. This brings back the positions from the last switch or the last time you chose **Save**.
+- If icons are scattered, choose **Restore icon positions** in the tray menu. This brings back the positions from the last time you switched away from this desktop.
 
 ## The icons stay hidden
 

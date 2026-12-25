@@ -36,7 +36,7 @@ Outside that folder, Desky changes only your desktop folder setting, an optional
 
 ## What Desky reads
 
-- Icon positions, only at the moment you switch or choose **Save** or **Restore**. Desky doesn't watch your desktop in between.
+- Icon positions and view settings of the desktop, only at the moment you switch or choose **Restore icon positions**. Desky doesn't watch your desktop in between.
 - Whether the folder of the current desktop exists, every 30 seconds, to notice when a sync or USB drive disappears or returns. It doesn't look at the contents.
 - The names and attributes of items directly on your desktops. File contents are never read, and online-only files are not downloaded.
 - To suggest folders during setup: the folder paths in the local settings of OneDrive, Dropbox, Nextcloud and Syncthing, and the drive label of Google Drive. Some of these files also contain account names or, for Syncthing, an API key. Desky picks out the folder paths only and keeps nothing else.

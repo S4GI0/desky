@@ -26,21 +26,25 @@ Free. Source-available. Privacy-first.
 Desky is a free Windows utility that switches your real Windows desktop between several folders. One of them can be your **Universal Desktop**: it lives in a synced folder, so the same desktop appears on every computer you use. Desky remembers where the icons were on each desktop and puts them back.
 
 - **Your real desktop.** Desky changes the folder Windows itself uses. There is no overlay and no fake desktop window.
-- **Icon positions are kept**, separately for each desktop and each monitor arrangement.
+- **Every desktop keeps its own look**, separately for each monitor arrangement: icon positions, icon size, sorting, auto arrange, align to grid, and whether icons are shown.
 - **Any combination.** One universal and one local desktop, only local ones, as many as you like, or only the universal one. Any desktop can take over the universal role later.
 - **Any sync app.** Google Drive, OneDrive, Dropbox, Nextcloud, Syncthing, or any folder at all. Desky doesn't sync anything itself.
 - **Private.** No account and no telemetry. Desky works offline and goes online only to look for updates, when you ask or opt in.
 - **Your files stay where they are.** Switching never moves, copies or deletes files.
 
-| Choose your desktops | Move the universal role | One switch, shown as it happens |
-| --- | --- | --- |
-| ![Setup asks which desktops you want](docs/screenshots/14-which-desktops.png) | ![Menu of a desktop](docs/screenshots/18-desktop-menu.png) | ![Switching, recorded with a simulated Windows](docs/recordings/4-switching-simulated.gif) |
+| Switching on Windows | From the desktop's own menu |
+| --- | --- |
+| ![Switching between two desktops with different icon sizes and positions](docs/recordings/0-switching-windows-server.gif) | ![Choose Desktop in the right-click menu](docs/screenshots/windows-server/2-menu-local.jpg) |
 
-These pictures show the real program with sample data, on Wine and not on Windows. The recording uses a stand-in for Explorer. The [visual walkthrough](docs/WALKTHROUGH.md) has every screen and says how each picture was made.
+| Choose your desktops | Move the universal role |
+| --- | --- |
+| ![Setup asks which desktops you want](docs/screenshots/14-which-desktops.png) | ![Menu of a desktop](docs/screenshots/18-desktop-menu.png) |
+
+The upper pictures are from Windows Server 2025, which shares its desktop with Windows 11. The recording has the original timing, on a virtual machine that was busy recording. The lower ones show the real program with sample data on Wine. The [visual walkthrough](docs/WALKTHROUGH.md) has every screen and says how each picture was made.
 
 ## Status
 
-Version 0.5.0-preview.1 is a **preview**, not a stable release. The switching logic is covered by automated tests. The maintainer has used version 0.4.0 on a Windows 11 PC, where switching and restoring icons worked, and reported some flaws. **What is new in 0.5.0, including the right-click menu and hiding icons during a switch, has not been confirmed on Windows yet.** See [what is and isn't verified](docs/TESTING.md#what-is-verified). Until the [manual checklist](docs/TESTING.md#manual-checklist) has been completed, try it where a mix-up of icon positions would not hurt.
+Version 0.5.0-preview.1 is a **preview**, not a stable release. The switching logic is covered by automated tests. The maintainer has used version 0.4.0 on a Windows 11 PC, where switching and restoring icons worked, and reported some flaws. Version 0.5.0 was tried on Windows Server 2022 and 2025, which share their Explorer with Windows 10 and 11: switching, icon positions and view settings, the right-click menu, ending Desky in the middle of a switch, and installing and uninstalling worked. **It has not been confirmed yet on Windows 10 or 11 themselves, with several monitors, with high scaling, or with a real sync folder.** See [what is and isn't verified](docs/TESTING.md#what-is-verified). Until the [manual checklist](docs/TESTING.md#manual-checklist) has been completed, try it where a mix-up of icon positions would not hurt.
 
 ## Install
 
@@ -65,7 +69,7 @@ Releases are **not code-signed**, so SmartScreen may warn about an unknown publi
 
 To go back to a desktop, switch to it. **Uninstalling** leaves the desktop you are using in place, with all its files. Only if its folder can't be opened does the uninstaller choose one that works.
 
-**Icon positions** are saved and restored at each switch. Desky doesn't watch your desktop in between. If it can't save them, it asks before it switches. While a switch runs, the icons are hidden, so you don't see them in the wrong places.
+**Icons and view settings** are saved and restored at each switch. You keep changing them where you always did, in the **View** and **Sort by** menus of the desktop, and Desky has no settings for them. A new desktop starts with the Windows defaults. What Desky saves stays on this PC, so each of your computers can have its own. Desky doesn't watch your desktop in between. If it can't save them, it asks before it switches. While a switch runs, the icons are hidden, so you don't see them in the wrong places.
 
 **Updates** are signed and come from the official GitHub Releases. Checking automatically is off until you turn it on. [How updates work](docs/UPDATES.md), also for portable copies.
 
